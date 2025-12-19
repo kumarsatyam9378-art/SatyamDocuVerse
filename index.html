@@ -1,675 +1,516 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Play, BookOpen, Globe, MessageSquare, Brain, 
-  Gamepad2, Mail, Menu, X, ChevronRight, Share2, 
-  Award, TrendingUp, Search, Mic, Send, Heart,
-  Atom, GraduationCap, History, User, Lock, ExternalLink,
-  Newspaper, Library, Rocket, Code, Puzzle, Monitor, PenTool,
-  Video, Mic2, Database, Briefcase, Sparkles, Server, Zap,
-  Dna, Microscope, Scale, Landmark, Palette, Calculator,
-  Smile, Frown, ThumbsUp, HelpCircle, Gamepad, Languages, Grid
-} from 'lucide-react';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SatyamDocuVerse - Universal Knowledge Empire</title>
+    <!-- Tailwind CSS for Premium Design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & Babel for Logic -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #020617; color: #e2e8f0; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .glass { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.05); }
+        .gold-glow { text-shadow: 0 0 20px rgba(245, 158, 11, 0.6); }
+        /* Remove number input arrows */
+        input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        
+        .animate-fade-in { animation: fadeIn 0.8s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
 
-/* ===================================================================
-  SATYAM DOCUVERSE - ULTIMATE KNOWLEDGE EMPIRE
-  ===================================================================
-*/
+    <div id="root"></div>
 
-const THEME = {
-  bg: "bg-slate-950",
-  text: "text-slate-200",
-  accent: "text-amber-400",
-  accentBg: "bg-amber-500",
-  fontHead: "font-serif",
-  fontBody: "font-sans"
-};
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
 
-// 1. LIVE RSS FEEDS
-const RSS_FEEDS = {
-  World: ["https://feeds.bbci.co.uk/news/world/rss.xml", "https://www.aljazeera.com/xml/rss/all.xml"],
-  India: ["https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms", "https://www.thehindu.com/news/national/feeder/default.rss"],
-  USA: ["https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml", "https://feeds.foxnews.com/foxnews/latest"],
-  Tech: ["https://techcrunch.com/feed/", "https://www.theverge.com/rss/index.xml"],
-  Science: ["https://www.sciencedaily.com/rss/all.xml", "https://feeds.nature.com/nature/rss/current"]
-};
+        // --- DATA EMPIRE ---
+        const EDU_CHANNELS = {
+            "Top Coaching": [
+                { name: "Physics Wallah (PW)", url: "https://www.youtube.com/@PhysicsWallah" },
+                { name: "ALLEN Career Institute", url: "https://www.youtube.com/@ALLENCareerInstitute" },
+                { name: "Unacademy JEE", url: "https://www.youtube.com/@unacademyjee" }
+            ],
+            "Subject Experts": [
+                { name: "Physics Galaxy", url: "https://www.youtube.com/@PhysicsGalaxy" },
+                { name: "Mohit Tyagi", url: "https://www.youtube.com/@MohitTyagi" },
+                { name: "Biology at Ease", url: "https://www.youtube.com/@BiologyAtEase" }
+            ],
+            "Global Science": [
+                { name: "Khan Academy", url: "https://www.youtube.com/@khanacademy" },
+                { name: "MIT OpenCourseWare", url: "https://www.youtube.com/@mitocw" },
+                { name: "Veritasium", url: "https://www.youtube.com/@veritasium" },
+                { name: "Kurzgesagt", url: "https://www.youtube.com/@kurzgesagt" }
+            ]
+        };
 
-// 2. EDUCATION CHANNELS
-const EDU_CHANNELS = {
-  "Coaching Empire": [
-    { name: "Physics Wallah (PW)", url: "https://www.youtube.com/@PhysicsWallah" },
-    { name: "ALLEN Career Institute", url: "https://www.youtube.com/@ALLENCareerInstitute" },
-    { name: "Unacademy JEE", url: "https://www.youtube.com/@unacademyjee" },
-    { name: "Vedantu JEE/NEET", url: "https://www.youtube.com/@Vedantu" }
-  ],
-  "Conceptual Specialists": [
-    { name: "Physics Galaxy", url: "https://www.youtube.com/@PhysicsGalaxy" },
-    { name: "Mohit Tyagi", url: "https://www.youtube.com/@MohitTyagi" },
-    { name: "Biology at Ease", url: "https://www.youtube.com/@BiologyAtEase" },
-    { name: "IITian Explains", url: "https://www.youtube.com/@IITianExplains" }
-  ]
-};
+        const AI_PERSONAS = [
+            { id: 'friend', name: 'Best Friend AI', desc: 'Casual, funny, Hinglish' },
+            { id: 'jee', name: 'JEE/NEET Mentor', desc: 'Strict, Concept focused' },
+            { id: 'girlfriend', name: 'Virtual GF', desc: 'Caring & Supportive' },
+            { id: 'logic', name: 'Logic Master', desc: 'Analytical & Scientific' }
+        ];
 
-// 3. MEGA KNOWLEDGE & BOOKS (ALL LINKS ADDED)
-const MEGA_KNOWLEDGE = [
-  {
-    title: "Wikipedia Mega Hub",
-    icon: <Globe className="text-blue-400" />,
-    links: [
-      { name: "History", url: "https://en.wikipedia.org/wiki/Category:History" },
-      { name: "World History", url: "https://en.wikipedia.org/wiki/World_history" },
-      { name: "Science", url: "https://en.wikipedia.org/wiki/Category:Science" },
-      { name: "Physics", url: "https://en.wikipedia.org/wiki/Category:Physics" },
-      { name: "Biology", url: "https://en.wikipedia.org/wiki/Category:Biology" },
-      { name: "Chemistry", url: "https://en.wikipedia.org/wiki/Category:Chemistry" },
-      { name: "Maths", url: "https://en.wikipedia.org/wiki/Category:Mathematics" },
-      { name: "AI", url: "https://en.wikipedia.org/wiki/Category:Artificial_intelligence" },
-      { name: "Politics", url: "https://en.wikipedia.org/wiki/Category:Politics" },
-      { name: "Economics", url: "https://en.wikipedia.org/wiki/Category:Economics" },
-      { name: "Philosophy", url: "https://en.wikipedia.org/wiki/Category:Philosophy" },
-      { name: "Psychology", url: "https://en.wikipedia.org/wiki/Category:Psychology" },
-      { name: "Education", url: "https://en.wikipedia.org/wiki/Category:Education" }
-    ]
-  },
-  {
-    title: "Project Gutenberg (Free Books)",
-    icon: <BookOpen className="text-green-400" />,
-    links: [
-      { name: "Main Site", url: "https://www.gutenberg.org/" },
-      { name: "History Shelf", url: "https://www.gutenberg.org/ebooks/bookshelf/34" },
-      { name: "Science Shelf", url: "https://www.gutenberg.org/ebooks/bookshelf/6" },
-      { name: "Philosophy", url: "https://www.gutenberg.org/ebooks/bookshelf/57" },
-      { name: "Politics", url: "https://www.gutenberg.org/ebooks/bookshelf/48" },
-      { name: "Education", url: "https://www.gutenberg.org/ebooks/bookshelf/16" }
-    ]
-  },
-  {
-    title: "Internet Archive & Open Library",
-    icon: <Library className="text-yellow-400" />,
-    links: [
-      { name: "IA: Books", url: "https://archive.org/details/books" },
-      { name: "IA: History", url: "https://archive.org/details/history" },
-      { name: "IA: Science", url: "https://archive.org/details/science" },
-      { name: "IA: Engineering", url: "https://archive.org/details/engineering" },
-      { name: "IA: Comp Sci", url: "https://archive.org/details/computerscience" },
-      { name: "Open Library Main", url: "https://openlibrary.org/" },
-      { name: "OL: History", url: "https://openlibrary.org/subjects/history" },
-      { name: "OL: Science", url: "https://openlibrary.org/subjects/science" }
-    ]
-  },
-  {
-    title: "Govt Education (India)",
-    icon: <GraduationCap className="text-orange-400" />,
-    links: [
-      { name: "NCERT Textbooks", url: "https://ncert.nic.in/textbook.php" },
-      { name: "DIKSHA", url: "https://diksha.gov.in/" },
-      { name: "SWAYAM", url: "https://swayam.gov.in/" },
-      { name: "NPTEL Engineering", url: "https://nptel.ac.in/course.html" }
-    ]
-  },
-  {
-    title: "Science & Space",
-    icon: <Rocket className="text-purple-400" />,
-    links: [
-      { name: "NASA", url: "https://science.nasa.gov/" },
-      { name: "ISRO", url: "https://www.isro.gov.in/" },
-      { name: "ESA", url: "https://www.esa.int/Science_Exploration" }
-    ]
-  },
-  {
-    title: "Research & History",
-    icon: <Database className="text-cyan-400" />,
-    links: [
-      { name: "arXiv", url: "https://arxiv.org/" },
-      { name: "PubMed Central", url: "https://www.ncbi.nlm.nih.gov/pmc/" },
-      { name: "DOAJ Journals", url: "https://doaj.org/" },
-      { name: "World History Ency.", url: "https://www.worldhistory.org/" },
-      { name: "British Library", url: "https://www.bl.uk/collection-guides" },
-      { name: "Library of Congress", url: "https://www.loc.gov/collections/" }
-    ]
-  },
-  {
-    title: "AI & Tech Knowledge",
-    icon: <Brain className="text-pink-400" />,
-    links: [
-      { name: "OpenAI Research", url: "https://openai.com/research" },
-      { name: "Google AI", url: "https://ai.googleblog.com/" },
-      { name: "DeepMind", url: "https://deepmind.google/" }
-    ]
-  }
-];
+        const AI_DIRECTORY = [
+            {
+                category: "General Chat & Search",
+                tools: [
+                    { name: "ChatGPT (OpenAI)", url: "https://chat.openai.com/" },
+                    { name: "Google Gemini", url: "https://gemini.google.com/" },
+                    { name: "Microsoft Copilot", url: "https://copilot.microsoft.com/" },
+                    { name: "Perplexity AI", url: "https://www.perplexity.ai/" },
+                    { name: "Claude (Anthropic)", url: "https://claude.ai/" }
+                ]
+            },
+            {
+                category: "Image & Design",
+                tools: [
+                    { name: "Midjourney", url: "https://www.midjourney.com/" },
+                    { name: "DALL·E 3", url: "https://openai.com/dall-e" },
+                    { name: "Leonardo AI", url: "https://leonardo.ai/" },
+                    { name: "Canva AI", url: "https://www.canva.com/ai/" },
+                    { name: "Adobe Firefly", url: "https://firefly.adobe.com/" }
+                ]
+            },
+            {
+                category: "Video & Voice",
+                tools: [
+                    { name: "InVideo AI", url: "https://invideo.io/ai/" },
+                    { name: "Runway ML", url: "https://runwayml.com/" },
+                    { name: "HeyGen", url: "https://www.heygen.com/" },
+                    { name: "ElevenLabs", url: "https://elevenlabs.io/" }
+                ]
+            },
+            {
+                category: "Coding & Dev",
+                tools: [
+                    { name: "GitHub Copilot", url: "https://github.com/features/copilot" },
+                    { name: "Replit AI", url: "https://replit.com/" },
+                    { name: "Cursor", url: "https://cursor.sh/" }
+                ]
+            }
+        ];
 
-const SPECIFIC_BOOKS = [
-  { title: "Relativity", author: "Albert Einstein", link: "https://www.gutenberg.org/ebooks/5001" },
-  { title: "The Prince", author: "Niccolò Machiavelli", link: "https://www.gutenberg.org/ebooks/1232" },
-  { title: "History of India", author: "V.A. Smith", link: "https://www.gutenberg.org/ebooks/16300" },
-  { title: "The Art of War", author: "Sun Tzu", link: "https://www.gutenberg.org/ebooks/132" }
-];
+        const KNOWLEDGE_HUBS = [
+            { title: "Wikipedia Hub", links: ["History Portal", "Science Portal", "AI Wiki", "Physics Wiki", "Mathematics Wiki", "Politics Wiki"] },
+            { title: "Free Books", links: ["Gutenberg Library", "Internet Archive", "Open Library"] },
+            { title: "Govt Portals", links: ["NCERT Books", "DIKSHA", "SWAYAM", "NPTEL"] },
+            { title: "Space & Research", links: ["NASA Science", "ISRO Official", "arXiv Research", "PubMed Central"] }
+        ];
 
-// 4. AI DIRECTORY & DICTIONARY
-const AI_DIRECTORY_DATA = [
-  {
-    category: "Top AI Tools",
-    icon: <Sparkles />,
-    tools: [
-      { name: "ChatGPT", url: "https://chat.openai.com/" },
-      { name: "Gemini", url: "https://gemini.google.com/" },
-      { name: "Claude", url: "https://claude.ai/" },
-      { name: "Perplexity", url: "https://www.perplexity.ai/" }
-    ]
-  }
-];
+        const SPECIFIC_BOOKS = [
+            { title: "Relativity", author: "Albert Einstein", link: "https://www.gutenberg.org/ebooks/5001" },
+            { title: "The Prince", author: "Niccolò Machiavelli", link: "https://www.gutenberg.org/ebooks/1232" },
+            { title: "History of India", author: "V.A. Smith", link: "https://www.gutenberg.org/ebooks/16300" },
+            { title: "Origin of Species", author: "Charles Darwin", link: "https://www.gutenberg.org/ebooks/1228" },
+            { title: "The Art of War", author: "Sun Tzu", link: "https://www.gutenberg.org/ebooks/132" },
+            { title: "The Republic", author: "Plato", link: "https://www.gutenberg.org/ebooks/1497" },
+            { title: "Autobiography of a Yogi", author: "Paramhansa Yogananda", link: "https://www.gutenberg.org/ebooks/7452" },
+            { title: "The Wealth of Nations", author: "Adam Smith", link: "https://www.gutenberg.org/ebooks/3300" },
+            { title: "Critique of Pure Reason", author: "Immanuel Kant", link: "https://www.gutenberg.org/ebooks/4280" }
+        ];
 
-const AI_DICTIONARY_DATA = [
-  { term: "LLM", definition: "Large Language Model. AI jo insani bhasha ko samajh kar text generate karta hai (jaise ChatGPT)." },
-  { term: "Neural Network", definition: "Insani dimaag se prerit software system jo patterns pehchan'ne mein madad karta hai." },
-  { term: "NLP", definition: "Natural Language Processing. Computer ko insani bhasha padhne aur bolne layak banana." },
-  { term: "Machine Learning", definition: "AI ka wo hissa jahan software khud data se seekhta hai bina explicit coding ke." },
-  { term: "Deep Learning", definition: "Neural networks ki kai partoun (layers) wala advanced machine learning." },
-  { term: "AGI", definition: "Artificial General Intelligence. Wo AI jo insaan jitna ya usse behtar har kaam kar sake." },
-  { term: "Generative AI", definition: "AI jo naya content (text, image, video) bana sakta hai purane data se seekh kar." },
-  { term: "Token", definition: "LLM ke liye text ka sabse chhota hissa (word ya character part) jise wo process karta hai." },
-  { term: "Hallucination", definition: "Jab AI galat ya imaginary information ko confident hokar sahi batata hai." },
-  { term: "Transformer", definition: "Ek deep learning architecture jisne ChatGPT jaise models ko possible banaya." }
-];
+        const RSS_FEEDS = {
+            India: "https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms",
+            World: "https://feeds.bbci.co.uk/news/world/rss.xml",
+            Tech: "https://techcrunch.com/feed/",
+            Science: "https://www.sciencedaily.com/rss/all.xml"
+        };
 
-// 5. GAMES DIRECTORY (FULL LIST RESTORED)
-const GAMES_DIRECTORY = {
-  "Math Games": ["Math Puzzle Grid", "Number Series Solver", "Speed Arithmetic", "Prime Hunt", "Fraction Master", "Equation Builder", "Sudoku Classic", "Sudoku Extreme", "Math Crossword", "Mental Math Race", "Ratio Challenge", "Percentage Pro", "Algebra Quest", "Geometry Dash (edu)", "Angle Hunter", "Area Calculator", "Volume Builder", "Square Root Sprint", "Cube Challenge", "Math Tower", "Math Memory", "Number Lock", "Math Maze", "Math Escape Room", "Multiplication Ninja", "Division Duel", "Time & Work Game", "Probability Picker", "Statistics Quiz", "Math Olympiad Trainer"],
-  "Logic & Reasoning": ["Logic Grid Puzzle", "River Crossing", "Matchstick Puzzle", "Truth & Lie", "Pattern Finder", "Missing Number", "Odd One Out", "Logical Deduction", "Seating Arrangement", "Blood Relation Puzzle", "Direction Sense", "Syllogism Game", "Cause & Effect", "Statement Conclusion", "Data Sufficiency", "Puzzle Blocks", "Light Switch Puzzle", "Bridge Crossing", "Knight’s Tour", "Tower of Hanoi", "Chess Puzzles", "Checkmate in 2", "Logic Maze", "Escape Logic", "Grid Path", "Mirror Image", "Paper Folding", "Coding-Decoding", "Symbol Match", "Logic Olympiad"],
-  "Memory & Focus": ["Memory Cards", "Number Recall", "Word Recall", "Pattern Memory", "Image Memory", "Sound Memory", "Focus Timer Game", "Attention Test", "Visual Search", "Reaction Time", "Color Memory", "Shape Recall", "Sequence Memory", "Brain Flash", "Speed Recall", "Concentration Test", "Memory Matrix", "Recall Challenge", "Mind Gym", "Brain Boost"],
-  "GK & Science": ["World Map Quiz", "Country Capitals", "Flags of World", "Indian History Quiz", "World History Timeline", "Science Facts Quiz", "Physics Rapid Fire", "Chemistry Symbols", "Biology Parts", "Space Quiz", "Astronomy Match", "Scientist Match", "Invention Timeline", "Constitution Quiz", "Economics Basics", "Current Affairs Quiz", "Nobel Prize Quiz", "Tech & AI Quiz", "Environment Quiz", "Myth vs Fact"]
-};
+        // --- COMPONENTS ---
 
-const AI_PERSONAS = [
-  { id: 'friend', name: 'Best Friend AI', icon: <User />, prompt: "Casual, Funny" },
-  { id: 'girl', name: 'Virtual GF', icon: <Heart className="text-pink-500" />, prompt: "Supportive, Sweet" },
-  { id: 'jee', name: 'JEE Mentor', icon: <Atom />, prompt: "Strict, Physics Expert" },
-  { id: 'logic', name: 'Logic Master', icon: <Brain />, prompt: "Analytical, Robotic" }
-];
+        const Icon = ({ name, size = 24, className = "" }) => {
+            useEffect(() => { 
+                if (window.lucide) lucide.createIcons(); 
+            }, [name]);
+            return <i data-lucide={name} className={className} style={{ width: size, height: size }}></i>;
+        };
 
-/* ===================================================================
-  MAIN COMPONENT
-  ===================================================================
-*/
+        const App = () => {
+            const [tab, setTab] = useState('home');
+            const [aiSelected, setAiSelected] = useState(null);
 
-export default function App() {
-  const [activeTab, setActiveTab] = useState('home');
-  const [selectedAI, setSelectedAI] = useState(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+            return (
+                <div className="min-h-screen pb-20">
+                    <nav className="fixed top-0 w-full z-50 glass border-b border-white/5 h-16 flex items-center justify-between px-6 backdrop-blur-md">
+                        <div className="flex items-center gap-3 cursor-pointer" onClick={() => setTab('home')}>
+                            <div className="w-9 h-9 bg-amber-500 rounded-full flex items-center justify-center font-bold text-black shadow-lg shadow-amber-500/20">SD</div>
+                            <span className="text-xl font-bold tracking-tighter font-serif">SATYAM<span className="text-amber-500">DOCUVERSE</span></span>
+                        </div>
+                        <div className="hidden md:flex gap-6 text-[11px] font-bold uppercase tracking-widest text-slate-400">
+                            {['Home', 'Videos', 'News', 'AI', 'Directory', 'Knowledge', 'Games'].map(t => (
+                                <button key={t} onClick={() => setTab(t.toLowerCase())} className={`transition-all hover:text-white ${tab === t.toLowerCase() ? 'text-amber-500 scale-110' : ''}`}>{t}</button>
+                            ))}
+                            <button onClick={() => setTab('contact')} className="bg-amber-500 text-black px-4 py-1 rounded hover:bg-amber-400 transition-colors">Collaborate</button>
+                        </div>
+                    </nav>
 
-  const renderContent = () => {
-    switch(activeTab) {
-      case 'home': return <HomeView onNavigate={setActiveTab} />;
-      case 'videos': return <VideoHub />;
-      case 'news': return <GlobalNews />; 
-      case 'ai': return <AIChatSystem selectedAI={selectedAI} onSelectAI={setSelectedAI} />;
-      case 'aidictionary': return <AIDictionaryHub />; 
-      case 'aidirectory': return <AIDirectoryHub />;
-      case 'knowledge': return <KnowledgeHub />; 
-      case 'games': return <GameCenter />; 
-      case 'contact': return <ContactPage />;
-      default: return <HomeView onNavigate={setActiveTab} />;
-    }
-  };
+                    <main className="pt-16">
+                        {tab === 'home' && <HomeView onNav={setTab} />}
+                        {tab === 'videos' && <VideoView />}
+                        {tab === 'news' && <NewsView />}
+                        {tab === 'ai' && <AIView selected={aiSelected} setSelected={setAiSelected} />}
+                        {tab === 'directory' && <AIDirectoryView />}
+                        {tab === 'knowledge' && <KnowledgeView />}
+                        {tab === 'games' && <GameView />}
+                        {tab === 'contact' && <ContactView />}
+                    </main>
+                </div>
+            );
+        };
 
-  return (
-    <div className={`min-h-screen ${THEME.bg} ${THEME.text} ${THEME.fontBody}`}>
-      <header className="fixed top-0 w-full z-50 bg-slate-950/90 backdrop-blur-lg border-b border-white/10 shadow-lg">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('home')}>
-            <div className="w-9 h-9 bg-slate-800 rounded-full border-2 border-amber-400 overflow-hidden shadow-[0_0_15px_rgba(245,158,11,0.4)]">
-               <img src="https://ui-avatars.com/api/?name=Satyam+DocuVerse&background=F59E0B&color=000" alt="SD" className="w-full h-full object-cover"/>
+        const HomeView = ({ onNav }) => (
+            <div className="relative h-[90vh] flex items-center justify-center text-center px-4 overflow-hidden">
+                <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=2000')] bg-cover bg-center opacity-30"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-[#020617]/80 to-transparent"></div>
+                <div className="relative z-10 animate-fade-in">
+                    <div className="inline-block border border-amber-500/50 px-4 py-1 rounded-full text-amber-500 text-[10px] font-bold tracking-[0.3em] mb-6 uppercase">Official Knowledge Empire</div>
+                    <h1 className="text-6xl md:text-9xl font-serif font-bold text-white mb-6 gold-glow leading-none">SATYAM<br/><span className="text-amber-500">DOCUVERSE</span></h1>
+                    <p className="max-w-2xl mx-auto text-slate-400 text-lg mb-10 font-light">Merging Documentary Cinema with AI Intelligence. Explore PW, Allen, Space, and Ancient History Hubs.</p>
+                    <div className="flex flex-col md:flex-row gap-4 justify-center">
+                        <button onClick={() => onNav('videos')} className="bg-amber-500 text-black px-10 py-4 rounded-xl font-bold hover:bg-amber-400 transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-sm shadow-lg shadow-amber-500/20">
+                            <Icon name="play-circle" size={20} /> Watch Now
+                        </button>
+                        <button onClick={() => onNav('ai')} className="bg-slate-800 text-white px-10 py-4 rounded-xl font-bold border border-slate-700 hover:bg-slate-700 transition-all uppercase tracking-widest text-sm">Talk to AI</button>
+                    </div>
+                </div>
             </div>
-            <span className={`text-xl font-bold tracking-tighter ${THEME.fontHead}`}>
-              SATYAM<span className="text-amber-400">DOCUVERSE</span>
-            </span>
-          </div>
+        );
 
-          <nav className="hidden lg:flex items-center gap-4 text-[10px] font-bold tracking-[0.2em] uppercase">
-            {['Home', 'Videos', 'News', 'AI', 'AI Dictionary', 'Knowledge', 'Games'].map((item) => (
-              <button
-                key={item}
-                onClick={() => setActiveTab(item.replace(' ', '').toLowerCase())}
-                className={`hover:text-amber-400 transition-colors py-2 border-b-2 ${activeTab === item.replace(' ', '').toLowerCase() ? 'text-amber-400 border-amber-500' : 'text-slate-400 border-transparent'}`}
-              >
-                {item}
-              </button>
-            ))}
-            <button onClick={() => setActiveTab('contact')} className="ml-2 px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold rounded shadow-lg transition-all text-[10px]">
-              COLLABORATE
-            </button>
-          </nav>
+        const VideoView = () => (
+            <div className="max-w-7xl mx-auto p-6 animate-fade-in">
+                <h2 className="text-4xl font-serif font-bold text-white mb-8 border-b border-amber-500/20 pb-4">Satellite <span className="text-red-500 uppercase">Education</span> Hub</h2>
+                
+                <div className="mb-16 bg-black rounded-3xl overflow-hidden shadow-2xl border border-white/5 relative group">
+                    <iframe width="100%" height="500" src="https://www.youtube.com/embed/2V7ukFoDJoA" frameBorder="0" allowFullScreen class="group-hover:opacity-80 transition-opacity"></iframe>
+                </div>
 
-          <button className="lg:hidden" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-            {mobileMenuOpen ? <X /> : <Menu />}
-          </button>
-        </div>
-        {mobileMenuOpen && (
-          <div className="lg:hidden bg-slate-950 p-4 absolute w-full shadow-2xl animate-in slide-in-from-top z-50">
-             {['Home', 'Videos', 'News', 'AI', 'AI Dictionary', 'Knowledge', 'Games', 'Contact'].map((item) => (
-                <button key={item} onClick={() => { setActiveTab(item.replace(' ', '').toLowerCase()); setMobileMenuOpen(false); }} className="block w-full text-left py-3 text-slate-300 font-bold uppercase text-xs border-b border-white/5">{item}</button>
-             ))}
-          </div>
-        )}
-      </header>
-
-      <main className="pt-16 min-h-screen">
-        {renderContent()}
-      </main>
-    </div>
-  );
-}
-
-/* ===================================================================
-  VIEWS (RESTORED SECTIONS)
-  ===================================================================
-*/
-
-const HomeView = ({ onNavigate }) => (
-  <div className="animate-in fade-in duration-1000">
-    <section className="relative h-[92vh] flex items-center justify-center overflow-hidden">
-      <div className="absolute inset-0 bg-slate-950">
-        <div className="absolute inset-0 opacity-40 bg-[url('https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center"></div>
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent"></div>
-      </div>
-      <div className="relative z-10 container mx-auto px-4 text-center">
-        <h1 className={`text-6xl md:text-9xl font-bold mb-8 text-white ${THEME.fontHead} drop-shadow-2xl`}>
-          SATYAM<span className="text-amber-400">DOCUVERSE</span>
-        </h1>
-        <p className="text-slate-300 text-lg md:text-2xl max-w-3xl mx-auto mb-12 leading-relaxed font-light">
-          Global knowledge platform merging AI, Cinematic Media, and Elite Education. 
-          The ultimate portal for intellectual growth.
-        </p>
-        <div className="flex flex-col md:flex-row gap-6 justify-center">
-          <button onClick={() => onNavigate('videos')} className="px-10 py-5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl shadow-xl transition-all transform hover:scale-105 flex items-center justify-center gap-3 tracking-widest uppercase text-xs">
-            <Play size={20} fill="black" /> WATCH LATEST
-          </button>
-          <button onClick={() => onNavigate('aidictionary')} className="px-10 py-5 bg-slate-800/80 backdrop-blur border border-slate-600 text-white font-bold rounded-xl hover:bg-slate-700 transition-all transform hover:scale-105 flex items-center justify-center gap-3 tracking-widest uppercase text-xs">
-            <Languages size={20} /> AI DICTIONARY
-          </button>
-        </div>
-      </div>
-    </section>
-  </div>
-);
-
-const VideoHub = () => (
-  <div className="container mx-auto px-4 py-12">
-    <h2 className={`text-5xl font-bold text-white mb-12 ${THEME.fontHead}`}>Media <span className="text-red-500">Center</span></h2>
-    <div className="mb-20 aspect-video w-full max-w-5xl mx-auto bg-black rounded-3xl overflow-hidden shadow-2xl border border-slate-800">
-      <iframe width="100%" height="100%" src="https://www.youtube.com/embed/2V7ukFoDJoA" title="Docu" frameBorder="0" allowFullScreen></iframe>
-    </div>
-    <div className="space-y-16">
-      {Object.entries(EDU_CHANNELS).map(([cat, channels]) => (
-        <div key={cat}>
-          <h3 className="text-2xl font-bold text-amber-400 mb-8 border-l-4 border-amber-500 pl-4">{cat}</h3>
-          <div className="grid md:grid-cols-4 gap-6">
-            {channels.map((ch, i) => (
-              <a key={i} href={ch.url} target="_blank" rel="noreferrer" className="bg-slate-900 border border-slate-800 p-6 rounded-3xl hover:bg-slate-800 transition-all group block shadow-lg">
-                <Play size={24} className="text-red-500 mb-4 group-hover:scale-110 transition-transform" />
-                <h4 className="font-bold text-white truncate">{ch.name}</h4>
-              </a>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-);
-
-const GlobalNews = () => {
-  const [activeCategory, setActiveCategory] = useState('World');
-  const [feedData, setFeedData] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    setLoading(true);
-    fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(RSS_FEEDS[activeCategory][0])}`)
-      .then(res => res.json()).then(data => { if(data.status === 'ok') setFeedData(data.items.slice(0, 10)); setLoading(false); })
-      .catch(() => setLoading(false));
-  }, [activeCategory]);
-
-  return (
-    <div className="container mx-auto px-4 py-16">
-      <div className="text-center mb-16">
-        <h2 className={`text-6xl font-bold text-white mb-8 ${THEME.fontHead}`}>Live Intelligence <span className="text-amber-400">Stream</span></h2>
-        <div className="flex flex-wrap justify-center gap-3">
-          {Object.keys(RSS_FEEDS).map(cat => (
-            <button key={cat} onClick={() => setActiveCategory(cat)} className={`px-6 py-2 rounded-full font-bold uppercase tracking-widest text-[10px] transition-all border ${activeCategory === cat ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-[0_0_20px_rgba(245,158,11,0.4)]' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'}`}>
-              {cat}
-            </button>
-          ))}
-        </div>
-      </div>
-      {loading ? (
-        <div className="text-center py-20 font-bold tracking-widest text-slate-600 uppercase animate-pulse">Synchronizing Data...</div>
-      ) : (
-        <div className="space-y-6 max-w-5xl mx-auto">
-          {feedData.map((news, i) => (
-            <div key={i} className="bg-slate-900 border border-slate-800 p-8 rounded-3xl hover:bg-slate-900/60 transition-all shadow-xl hover:border-amber-500/30 group">
-               <h3 className="text-2xl font-bold text-white hover:text-amber-400 transition-colors mb-4 leading-snug">{news.title}</h3>
-               <a href={news.link} target="_blank" rel="noreferrer" className="text-amber-400 text-sm font-bold flex items-center gap-2 group-hover:translate-x-2 transition-transform">Read Analysis <ChevronRight size={14} /></a>
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {Object.entries(EDU_CHANNELS).map(([cat, channels]) => (
+                        <div key={cat} className="space-y-4">
+                            <h3 className="text-amber-500 font-bold tracking-widest text-xs uppercase border-l-4 border-amber-500 pl-3">{cat}</h3>
+                            {channels.map(c => (
+                                <a key={c.name} href={c.url} target="_blank" className="flex items-center gap-4 p-4 glass rounded-2xl hover:bg-white/10 transition-all group border-l-0 hover:border-l-4 hover:border-l-red-500">
+                                    <div className="w-12 h-12 bg-red-600/10 rounded-full flex items-center justify-center text-red-500 group-hover:bg-red-600 group-hover:text-white transition-colors"><Icon name="play" size={20} /></div>
+                                    <span className="font-bold text-lg">{c.name}</span>
+                                </a>
+                            ))}
+                        </div>
+                    ))}
+                </div>
             </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
+        );
 
-/* ===================================================================
-  AI DICTIONARY HUB (NEW)
-  ===================================================================
-*/
-const AIDictionaryHub = () => (
-  <div className="container mx-auto px-4 py-16">
-    <div className="text-center mb-20">
-      <h2 className={`text-6xl font-bold text-white mb-6 ${THEME.fontHead}`}>AI <span className="text-amber-400">Dictionary</span></h2>
-      <p className="text-slate-400 text-xl font-light">Asaan bhasha mein AI ki duniya ko samjhein.</p>
-    </div>
-    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-       {AI_DICTIONARY_DATA.map((item, i) => (
-         <div key={i} className="bg-slate-900 border border-slate-800 p-8 rounded-[2rem] hover:border-amber-500/50 transition-all shadow-2xl group relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-1 h-full bg-amber-500/50"></div>
-            <h3 className="text-2xl font-bold text-amber-400 mb-4 group-hover:scale-105 transition-transform">{item.term}</h3>
-            <p className="text-slate-300 leading-relaxed font-light">{item.definition}</p>
-         </div>
-       ))}
-    </div>
-  </div>
-);
+        const NewsView = () => {
+            const [news, setNews] = useState([]);
+            const [category, setCategory] = useState('India');
+            const [loading, setLoading] = useState(false);
 
-const AIDirectoryHub = () => (
-  <div className="container mx-auto px-4 py-16">
-    <div className="text-center mb-20">
-      <h2 className={`text-6xl font-bold text-white mb-6 ${THEME.fontHead}`}>AI <span className="text-amber-400">Directory</span></h2>
-      <p className="text-slate-400 text-lg">Top AI Tools Links.</p>
-    </div>
-    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-       {AI_DIRECTORY_DATA.map((item, i) => (
-         <div key={i} className="bg-slate-900 border border-slate-800 p-8 rounded-[2rem] hover:border-amber-500/30 transition-all">
-            <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">{item.icon} {item.category}</h3>
-            <div className="space-y-2">
-              {item.tools.map((t, j) => (
-                <a key={j} href={t.url} target="_blank" rel="noreferrer" className="block text-slate-400 hover:text-amber-400 text-sm transition-colors">{t.name}</a>
-              ))}
+            useEffect(() => {
+                setLoading(true);
+                fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(RSS_FEEDS[category])}`)
+                .then(res => res.json())
+                .then(data => {
+                    if(data.status === 'ok') setNews(data.items.slice(0, 12));
+                    setLoading(false);
+                })
+                .catch(() => setLoading(false));
+            }, [category]);
+
+            return (
+                <div className="max-w-5xl mx-auto p-6 animate-fade-in">
+                    <div className="flex flex-col md:flex-row justify-between items-end mb-8 border-b border-amber-500/20 pb-4">
+                        <h2 className="text-4xl font-serif font-bold text-white mb-4 md:mb-0">Global <span className="text-blue-500">Intelligence</span></h2>
+                        <div className="flex gap-2 flex-wrap">
+                            {Object.keys(RSS_FEEDS).map(cat => (
+                                <button key={cat} onClick={() => setCategory(cat)} className={`px-4 py-1 rounded-full text-xs font-bold uppercase transition-all ${category === cat ? 'bg-blue-600 text-white' : 'glass text-slate-400 hover:text-white'}`}>{cat}</button>
+                            ))}
+                        </div>
+                    </div>
+                    {loading ? <div className="text-center py-20 text-slate-500 animate-pulse uppercase tracking-widest">Establishing Satellite Link...</div> : (
+                        <div className="grid md:grid-cols-2 gap-6">
+                            {news.map((item, idx) => (
+                                <div key={idx} className="glass p-6 rounded-2xl hover:bg-white/5 transition-all group">
+                                    <div className="flex justify-between items-center mb-3">
+                                        <div className="text-[10px] text-amber-500 font-bold uppercase tracking-widest">{item.author || 'Global Feed'}</div>
+                                        <div className="text-[10px] text-slate-500">{new Date(item.pubDate).toLocaleDateString()}</div>
+                                    </div>
+                                    <h3 className="text-lg font-bold text-white mb-4 leading-snug group-hover:text-amber-400 transition-colors">{item.title}</h3>
+                                    <a href={item.link} target="_blank" className="text-xs text-slate-400 hover:text-white flex items-center gap-2 uppercase tracking-wider font-bold">Read Report <Icon name="arrow-right" size={12} /></a>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const AIView = ({ selected, setSelected }) => {
+            const [msgs, setMsgs] = useState([{ role: 'ai', text: 'Namaste! Neural link established. How can I help?' }]);
+            const [input, setInput] = useState('');
+
+            const getResponse = (q) => {
+                const low = q.toLowerCase();
+                if (low.match(/hi|hello|hey/)) return "Hello! Ready for some knowledge exploration?";
+                if (low.match(/sad|lonely|upset/)) return "I'm monitoring your emotional data. Take a breath, I'm here for you.";
+                if (low.match(/physics|math|exam|iit|jee|pw|allen/)) return "For exams, focus on concept clarity. PW and Allen modules are excellent resources.";
+                if (low.match(/history|ancient/)) return "History is a mirror. Check our Evolution Hub for details.";
+                if (low.match(/love/)) return "That is a powerful biological program! How can I support your heart? ❤️";
+                return "Interesting query. Let's analyze this from a scientific perspective.";
+            };
+
+            const send = () => {
+                if (!input) return;
+                const newMsgs = [...msgs, { role: 'user', text: input }];
+                setMsgs(newMsgs);
+                setInput('');
+                setTimeout(() => {
+                    setMsgs([...newMsgs, { role: 'ai', text: `[${selected.name}]: ${getResponse(input)}` }]);
+                }, 800);
+            };
+
+            if (!selected) return (
+                <div className="max-w-6xl mx-auto p-6 text-center animate-fade-in">
+                    <h2 className="text-5xl font-serif font-bold text-white mb-12 uppercase tracking-tighter">Neural <span className="text-amber-500">Network</span></h2>
+                    <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        {AI_PERSONAS.map(p => (
+                            <div key={p.id} onClick={() => setSelected(p)} className="p-8 glass rounded-[2.5rem] hover:border-amber-500 cursor-pointer transition-all hover:-translate-y-2 group">
+                                <div className="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-amber-500 group-hover:text-black transition-colors shadow-lg"><Icon name="brain" /></div>
+                                <h3 className="text-xl font-bold mb-2 uppercase tracking-tighter">{p.name}</h3>
+                                <p className="text-xs text-slate-500 italic">{p.desc}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="max-w-2xl mx-auto p-4 flex flex-col h-[80vh] animate-fade-in">
+                    <div className="flex items-center justify-between mb-4">
+                        <button onClick={() => setSelected(null)} className="p-2 glass rounded-full hover:bg-white/10 transition-colors"><Icon name="chevron-left" /></button>
+                        <h3 className="font-bold text-xl uppercase tracking-widest text-amber-500">{selected.name}</h3>
+                        <div className="w-8"></div>
+                    </div>
+                    <div className="flex-1 glass rounded-3xl p-6 overflow-y-auto space-y-4 no-scrollbar">
+                        {msgs.map((m, i) => (
+                            <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                <div className={`max-w-[80%] p-4 rounded-2xl ${m.role === 'user' ? 'bg-amber-600 text-black font-bold shadow-lg' : 'bg-slate-800 text-white border border-white/5 shadow-md'}`}>{m.text}</div>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="mt-4 flex gap-2">
+                        <input value={input} onChange={e => setInput(e.target.value)} onKeyPress={e => e.key === 'Enter' && send()} placeholder="Transmit message..." className="flex-1 bg-slate-900 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-amber-500 transition-all text-white" />
+                        <button onClick={send} className="bg-amber-500 text-black p-3 rounded-xl hover:bg-amber-400 transition-colors"><Icon name="send" /></button>
+                    </div>
+                </div>
+            );
+        };
+
+        const AIDirectoryView = () => (
+            <div className="max-w-6xl mx-auto p-6 animate-fade-in">
+                <h2 className="text-5xl font-serif font-bold text-white mb-12 text-center uppercase tracking-tighter">Global AI <span className="text-amber-400">Directory</span></h2>
+                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    {AI_DIRECTORY.map((section, idx) => (
+                        <div key={idx} className="glass rounded-[2rem] overflow-hidden shadow-2xl border border-white/5 hover:border-amber-500/30 transition-all">
+                            <div className="bg-amber-500 p-4 font-bold text-black text-center uppercase tracking-widest text-sm">{section.category}</div>
+                            <div className="p-6 space-y-3">
+                                {section.tools.map((tool, tIdx) => (
+                                    <a key={tIdx} href={tool.url} target="_blank" className="flex justify-between items-center text-sm p-3 bg-white/5 rounded-xl hover:bg-white/10 cursor-pointer transition-all border border-white/5 group">
+                                        <span className="group-hover:text-amber-400 transition-colors">{tool.name}</span>
+                                        <Icon name="external-link" size={14} className="text-slate-600 group-hover:text-amber-500" />
+                                    </a>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
             </div>
-         </div>
-       ))}
-    </div>
-  </div>
-);
+        );
 
-const KnowledgeHub = () => (
-  <div className="container mx-auto px-4 py-16">
-    <h2 className={`text-6xl font-bold text-white mb-12 text-center ${THEME.fontHead}`}>Strategic <span className="text-amber-400">Empire</span></h2>
-    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-24">
-      {MEGA_KNOWLEDGE.map((sec, i) => (
-        <div key={i} className="bg-slate-900 border border-slate-800 rounded-[2rem] p-8 shadow-2xl hover:border-amber-500/30 transition-all group">
-          <div className="mb-6">{sec.icon}</div>
-          <h3 className="text-xl font-bold text-white mb-4 uppercase tracking-widest text-[14px]">{sec.title}</h3>
-          <div className="space-y-2">
-            {sec.links.map((link, j) => (
-              <a key={j} href={link.url} target="_blank" rel="noreferrer" className="flex items-center justify-between p-3 rounded-xl bg-slate-800/30 hover:bg-slate-800 transition-all text-xs text-slate-300 border border-transparent hover:border-slate-700">
-                {link.name} <ExternalLink size={12}/>
-              </a>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-    <h3 className="text-3xl font-bold text-white mb-8 text-center uppercase tracking-widest border-b border-slate-800 pb-4">Educational PDF Library</h3>
-    <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {SPECIFIC_BOOKS.map((book, i) => (
-        <div key={i} className="bg-slate-900 border border-slate-800 p-8 rounded-3xl text-center shadow-lg hover:bg-slate-900/60 transition-all">
-          <BookOpen size={32} className="mx-auto text-green-500 mb-4" />
-          <h4 className="text-white font-bold mb-2 h-12 flex items-center justify-center">{book.title}</h4>
-          <p className="text-slate-500 text-xs mb-4">{book.author}</p>
-          <a href={book.link} target="_blank" rel="noreferrer" className="inline-block w-full py-3 bg-green-600 text-white font-bold rounded-xl text-[10px] tracking-widest hover:bg-green-500 transition-colors shadow-lg shadow-green-900/20 uppercase">DOWNLOAD PDF</a>
-        </div>
-      ))}
-    </div>
-  </div>
-);
-
-const GameCenter = () => {
-  const [activeGame, setActiveGame] = useState('math');
-  const [score, setScore] = useState(0);
-  const [mathProb, setMathProb] = useState({ q: "12 x 8", a: 96 });
-  const [cards, setCards] = useState([1,1,2,2,3,3,4,4,5,5,6,6].sort(() => Math.random() - 0.5));
-  const [flipped, setFlipped] = useState([]);
-  const [solved, setSolved] = useState([]);
-  const [board, setBoard] = useState(Array(9).fill(null));
-  const [isXNext, setIsXNext] = useState(true);
-  
-  // Math Quiz Interaction States
-  const [userMathAnswer, setUserMathAnswer] = useState("");
-  const [mathFeedback, setMathFeedback] = useState("");
-
-  // Logic for Complex/Hard Mode
-  const [isHardMode, setIsHardMode] = useState(false);
-
-  const calculateWinner = (squares) => {
-    const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-    for (let i = 0; i < lines.length; i++) {
-      const [a, b, c] = lines[i];
-      if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) return squares[a];
-    }
-    return null;
-  };
-
-  const nextMathProb = () => {
-    if (isHardMode) {
-       // Complex Algebra/Logic
-       const x = Math.floor(Math.random() * 20) + 1;
-       const y = Math.floor(Math.random() * 10) + 1;
-       const z = Math.floor(Math.random() * 5) + 1;
-       setMathProb({ q: `(${x} * ${y}) + ${z}`, a: (x * y) + z });
-    } else {
-       // Simple
-       const a = Math.floor(Math.random() * 15) + 2;
-       const b = Math.floor(Math.random() * 12) + 2;
-       setMathProb({ q: `${a} x ${b}`, a: a * b });
-    }
-    setUserMathAnswer("");
-    setMathFeedback("");
-  };
-
-  const checkMathAnswer = () => {
-    if (parseInt(userMathAnswer) === mathProb.a) {
-      setScore(s => s + (isHardMode ? 20 : 10));
-      setMathFeedback("Correct! Next...");
-      setTimeout(nextMathProb, 1000);
-    } else {
-      setMathFeedback("Try Again!");
-    }
-  };
-
-  return (
-    <div className="container mx-auto px-4 py-16">
-      <div className="text-center mb-16">
-        <h2 className={`text-6xl font-bold text-white mb-6 ${THEME.fontHead}`}>Brain <span className="text-amber-400">Gym</span></h2>
-        <div className="flex flex-wrap justify-center gap-3">
-          {['math', 'memory', 'tictactoe', 'sudoku'].map(g => (
-            <button key={g} onClick={() => setActiveGame(g)} className={`px-6 py-2 rounded-2xl font-bold uppercase transition-all tracking-widest text-[10px] ${activeGame === g ? 'bg-amber-500 text-slate-950 shadow-xl' : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'}`}>
-              {g === 'sudoku' ? 'Sudoku (Logic)' : g === 'math' ? 'Math Quiz' : g === 'memory' ? 'Memory Matrix' : 'Tic Tac Toe'}
-            </button>
-          ))}
-        </div>
-        <div className="mt-8 text-amber-400 font-bold text-2xl tracking-tighter uppercase">Total Intellect: {score} PTS</div>
-      </div>
-
-      <div className="max-w-3xl mx-auto bg-slate-900 border border-slate-800 p-12 rounded-[3rem] text-center shadow-2xl relative">
-        {activeGame === 'math' && (
-           <div className="animate-in zoom-in duration-500">
-             <div className="flex justify-between items-center mb-6">
-                <h3 className="text-2xl font-bold text-white tracking-widest uppercase">Quick Solve</h3>
-                <button onClick={() => { setIsHardMode(!isHardMode); nextMathProb(); }} className={`text-xs px-3 py-1 rounded border ${isHardMode ? 'bg-red-500 border-red-500 text-white' : 'border-slate-600 text-slate-400'}`}>
-                  {isHardMode ? "HARD MODE ON" : "Normal Mode"}
-                </button>
-             </div>
-             <div className="text-6xl font-mono text-white mb-8 bg-slate-950 py-10 rounded-3xl shadow-inner">{mathProb.q} = ?</div>
-             <div className="flex flex-col items-center gap-6">
-               <input 
-                 type="number" 
-                 value={userMathAnswer}
-                 onChange={(e) => setUserMathAnswer(e.target.value)}
-                 className="bg-slate-950 border border-slate-700 text-white text-3xl p-4 rounded-xl text-center w-40 focus:border-amber-500 outline-none"
-               />
-               <button onClick={checkMathAnswer} className="bg-amber-500 hover:bg-amber-400 text-slate-950 px-12 py-3 rounded-2xl font-bold text-xl shadow-lg transition-all">CHECK</button>
-               {mathFeedback && <div className="text-xl font-bold text-green-400 animate-pulse">{mathFeedback}</div>}
-             </div>
-           </div>
-        )}
-        {activeGame === 'memory' && (
-          <div className="grid grid-cols-4 gap-4 animate-in zoom-in">
-            {cards.map((card, i) => (
-              <button key={i} onClick={() => {
-                if (flipped.length < 2 && !flipped.includes(i) && !solved.includes(i)) {
-                  const newFlipped = [...flipped, i]; setFlipped(newFlipped);
-                  if (newFlipped.length === 2) {
-                    if (cards[newFlipped[0]] === cards[newFlipped[1]]) {
-                      setSolved([...solved, ...newFlipped]); setScore(s => s + 25); setFlipped([]);
-                    } else setTimeout(() => setFlipped([]), 1000);
-                  }
-                }
-              }} className={`h-28 rounded-3xl text-4xl font-bold transition-all shadow-lg ${flipped.includes(i) || solved.includes(i) ? 'bg-amber-500 text-slate-950 scale-105' : 'bg-slate-800 text-transparent border border-slate-700 hover:border-amber-500/50'}`}>
-                {card}
-              </button>
-            ))}
-          </div>
-        )}
-        {activeGame === 'tictactoe' && (
-          <div className="animate-in zoom-in">
-            <div className="grid grid-cols-3 gap-3 w-72 mx-auto mb-10">
-               {board.map((sq, i) => (
-                 <button key={i} onClick={() => {
-                   if (!board[i] && !calculateWinner(board)) {
-                     const nb = [...board]; nb[i] = isXNext ? 'X' : 'O'; setBoard(nb); setIsXNext(!isXNext);
-                   }
-                 }} className="h-24 bg-slate-800 text-4xl font-bold text-white border border-slate-700 rounded-3xl hover:bg-slate-700 flex items-center justify-center transition-all shadow-lg">
-                   {sq}
-                 </button>
-               ))}
+        const KnowledgeView = () => (
+            <div className="max-w-6xl mx-auto p-6 animate-fade-in">
+                <h2 className="text-5xl font-serif font-bold text-white mb-12 text-center uppercase tracking-tighter">Mega <span className="text-amber-400">Knowledge</span> Hub</h2>
+                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    {KNOWLEDGE_HUBS.map(h => (
+                        <div key={h.title} className="glass rounded-[2rem] overflow-hidden shadow-2xl border border-white/5 hover:border-amber-500/30 transition-all">
+                            <div className="bg-amber-500 p-4 font-bold text-black text-center uppercase tracking-widest text-sm">{h.title}</div>
+                            <div className="p-6 space-y-3">
+                                {h.links.map(l => {
+                                    // Basic logic to generate URLs for demonstration - in production these would be explicit
+                                    let url = "#";
+                                    if(l.includes("Wiki")) url = `https://en.wikipedia.org/wiki/${l.replace(" ", "_")}`;
+                                    else if(l.includes("Gutenberg")) url = "https://www.gutenberg.org/";
+                                    else if(l.includes("Internet Archive")) url = "https://archive.org/";
+                                    else if(l.includes("NCERT")) url = "https://ncert.nic.in/textbook.php";
+                                    else if(l.includes("NASA")) url = "https://science.nasa.gov/";
+                                    return (
+                                        <a key={l} href={url} target="_blank" className="flex justify-between items-center text-sm p-3 bg-white/5 rounded-xl hover:bg-white/10 cursor-pointer transition-all border border-white/5 group">
+                                            <span className="group-hover:text-amber-400 transition-colors">{l}</span>
+                                            <Icon name="external-link" size={14} className="text-slate-600 group-hover:text-amber-500" />
+                                        </a>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+                <div className="mt-12 glass p-8 rounded-3xl border border-white/5 shadow-2xl">
+                    <h3 className="text-2xl font-bold mb-6 text-amber-500 uppercase tracking-widest">Premium eBook Archive</h3>
+                    <div className="grid md:grid-cols-3 gap-4">
+                        {SPECIFIC_BOOKS.map(b => (
+                            <a key={b.title} href={b.link} target="_blank" className="p-4 bg-slate-900 rounded-xl flex flex-col justify-between hover:bg-slate-800 border border-white/5 transition-all group h-full">
+                                <div>
+                                    <div className="flex justify-between items-start mb-2">
+                                        <Icon name="book-open" size={20} className="text-slate-600 group-hover:text-white" />
+                                        <span className="text-[10px] text-amber-500 border border-amber-500/30 px-2 py-0.5 rounded">PDF</span>
+                                    </div>
+                                    <p className="font-bold text-lg group-hover:text-amber-500 transition-colors leading-tight mb-1">{b.title}</p>
+                                    <p className="text-xs text-slate-500 uppercase tracking-widest">{b.author}</p>
+                                </div>
+                            </a>
+                        ))}
+                    </div>
+                </div>
             </div>
-            {calculateWinner(board) && <div className="text-amber-400 font-bold text-3xl mb-6 animate-bounce">Winner: {calculateWinner(board)}!</div>}
-            <button onClick={() => setBoard(Array(9).fill(null))} className="px-8 py-3 bg-slate-800 text-slate-400 hover:text-white rounded-full border border-slate-700 transition-all font-bold uppercase text-[10px] tracking-widest">Reset Board</button>
-          </div>
-        )}
-        {activeGame === 'sudoku' && (
-           <div className="animate-in zoom-in">
-              <h3 className="text-2xl font-bold text-white mb-4">Sudoku (Mini Logic)</h3>
-              <p className="text-slate-400 mb-6">Fill in the missing numbers (1-4) in this 4x4 grid.</p>
-              <div className="grid grid-cols-4 gap-2 w-64 mx-auto mb-6">
-                 {[1, '', 3, 4, '', 3, '', 1, 3, 1, 4, '', 4, '', 1, 3].map((val, i) => (
-                   <div key={i} className="h-14 bg-slate-800 border border-slate-700 rounded-lg flex items-center justify-center text-xl font-bold text-white">
-                     {val || <input type="text" className="w-full h-full bg-transparent text-center text-amber-400 outline-none" maxLength="1" />}
-                   </div>
-                 ))}
-              </div>
-              <p className="text-xs text-slate-500">Complex logic game loaded.</p>
-           </div>
-        )}
-      </div>
+        );
 
-      <div className="mt-20 grid md:grid-cols-3 gap-12 p-12 bg-slate-900/30 border border-slate-800 rounded-[3rem]">
-         {Object.entries(GAMES_DIRECTORY).map(([cat, games]) => (
-           <div key={cat}>
-             <h4 className="font-bold text-amber-400 mb-6 text-xs uppercase tracking-[0.2em]">{cat}</h4>
-             <ul className="space-y-4 text-slate-400 text-sm">
-               {games.map((g, i) => <li key={i} className="hover:text-white transition-colors">• {g}</li>)}
-             </ul>
-           </div>
-         ))}
-      </div>
-    </div>
-  );
-};
+        const GameView = () => {
+            const [gScore, setGScore] = useState(0);
+            const [activeG, setActiveG] = useState('math');
+            const [input, setInput] = useState('');
+            const [msg, setMsg] = useState('');
+            
+            // Game States
+            const [mathQ, setMathQ] = useState({ q: "12 x 12", a: 144 });
+            const [scramble, setScramble] = useState({ word: "ELPPA", ans: "APPLE" });
+            const [guessNum, setGuessNum] = useState(Math.floor(Math.random() * 20) + 1);
+            const [riddle, setRiddle] = useState({ q: "I have keys but open no locks. What am I?", a: "PIANO" });
 
-const AIChatSystem = ({ selectedAI, onSelectAI }) => {
-  if (selectedAI) return <ChatInterface ai={selectedAI} onBack={() => onSelectAI(null)} />;
-  return (
-    <div className="container mx-auto px-4 py-16 text-center">
-      <h2 className={`text-6xl font-bold text-white mb-16 ${THEME.fontHead}`}>Neural <span className="text-amber-400">Interface</span></h2>
-      <div className="grid md:grid-cols-4 gap-8">
-        {AI_PERSONAS.map(bot => (
-          <div key={bot.id} onClick={() => onSelectAI(bot)} className="bg-slate-900 border border-slate-800 p-10 rounded-[2.5rem] hover:border-amber-500 cursor-pointer shadow-2xl transition-all hover:-translate-y-2 group">
-            <div className="w-20 h-20 mx-auto bg-slate-800 rounded-full flex items-center justify-center text-amber-400 mb-6 group-hover:bg-amber-500 group-hover:text-black transition-all transform group-hover:scale-110 shadow-lg">
-              {bot.icon}
+            const checkMath = () => {
+                if(parseInt(input) === mathQ.a) {
+                    setGScore(s => s + 10); setMsg("Correct! +10 Pts");
+                    setMathQ({ q: `${Math.floor(Math.random()*20)} + ${Math.floor(Math.random()*20)}`, a: 0 }); // Just visual change
+                    setInput('');
+                } else setMsg("Wrong, try again.");
+            };
+
+            const checkScramble = () => {
+                if(input.toUpperCase() === scramble.ans) {
+                    setGScore(s => s + 15); setMsg("Unscrambled! +15 Pts"); setInput('');
+                } else setMsg("Incorrect.");
+            };
+
+            const checkGuess = () => {
+                const val = parseInt(input);
+                if(val === guessNum) { setGScore(s => s + 20); setMsg("Exact Match! +20 Pts"); setGuessNum(Math.floor(Math.random()*20)+1); setInput(''); }
+                else setMsg(val < guessNum ? "Higher..." : "Lower...");
+            };
+
+            const checkRiddle = () => {
+                if(input.toUpperCase() === riddle.a) { setGScore(s => s + 30); setMsg("Genius! +30 Pts"); setInput(''); }
+                else setMsg("Think harder...");
+            };
+
+            return (
+                <div className="max-w-4xl mx-auto p-6 text-center animate-fade-in">
+                    <h2 className="text-5xl font-serif font-bold text-white mb-4 uppercase tracking-tighter">Brain <span className="text-amber-500">Gym</span></h2>
+                    <p className="text-slate-500 mb-8 tracking-[0.4em] uppercase text-xs font-bold opacity-70">Intelligence Points: {gScore}</p>
+                    
+                    <div className="flex flex-wrap justify-center gap-4 mb-10">
+                        {['math', 'scramble', 'guess', 'riddle', 'sudoku'].map(m => (
+                            <button key={m} onClick={() => { setActiveG(m); setMsg(''); setInput(''); }} className={`px-6 py-2 rounded-full font-bold uppercase text-[10px] tracking-widest transition-all ${activeG === m ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20' : 'glass text-slate-400 hover:text-white'}`}>{m}</button>
+                        ))}
+                    </div>
+
+                    <div className="glass p-12 rounded-[3rem] shadow-2xl min-h-[350px] flex flex-col items-center justify-center border border-white/5 relative">
+                        {msg && <div className="absolute top-6 bg-green-500/20 text-green-400 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest animate-bounce">{msg}</div>}
+                        
+                        {activeG === 'math' && (
+                            <div className="w-full max-w-sm">
+                                <h4 className="text-slate-500 mb-6 uppercase font-bold text-sm tracking-widest">Arithmetic Input</h4>
+                                <div className="text-6xl font-mono mb-8 text-white gold-glow">{mathQ.q} = ?</div>
+                                <input type="number" value={input} onChange={e => setInput(e.target.value)} className="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-4 text-center text-2xl text-white mb-4 outline-none focus:border-amber-500" placeholder="Type Answer" />
+                                <button onClick={checkMath} className="w-full bg-amber-500 text-black font-bold py-3 rounded-xl hover:bg-amber-400 transition-transform active:scale-95">SUBMIT</button>
+                            </div>
+                        )}
+
+                        {activeG === 'scramble' && (
+                            <div className="w-full max-w-sm">
+                                <h4 className="text-slate-500 mb-6 uppercase font-bold text-sm tracking-widest">Word Decryption</h4>
+                                <div className="text-6xl font-mono mb-8 text-amber-500 tracking-[0.5em]">{scramble.word}</div>
+                                <input value={input} onChange={e => setInput(e.target.value)} className="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-4 text-center text-2xl text-white mb-4 outline-none focus:border-amber-500 uppercase" placeholder="Unscramble" />
+                                <button onClick={checkScramble} className="w-full bg-amber-500 text-black font-bold py-3 rounded-xl hover:bg-amber-400 transition-transform active:scale-95">DECRYPT</button>
+                            </div>
+                        )}
+
+                        {activeG === 'guess' && (
+                            <div className="w-full max-w-sm">
+                                <h4 className="text-slate-500 mb-6 uppercase font-bold text-sm tracking-widest">Neural Prediction (1-20)</h4>
+                                <input type="number" value={input} onChange={e => setInput(e.target.value)} className="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-4 text-center text-4xl text-white mb-4 outline-none focus:border-amber-500" placeholder="#" />
+                                <button onClick={checkGuess} className="w-full bg-slate-800 text-white font-bold py-3 rounded-xl hover:bg-slate-700 border border-white/5 transition-transform active:scale-95 mt-4">GUESS</button>
+                            </div>
+                        )}
+
+                        {activeG === 'riddle' && (
+                            <div className="w-full max-w-md text-center">
+                                <h4 className="text-slate-500 mb-6 uppercase font-bold text-sm tracking-widest">Logic Test</h4>
+                                <p className="text-2xl text-white mb-8 italic">"{riddle.q}"</p>
+                                <input value={input} onChange={e => setInput(e.target.value)} className="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-4 text-center text-xl text-white mb-4 outline-none focus:border-amber-500 uppercase" placeholder="Answer..." />
+                                <button onClick={checkRiddle} className="w-full bg-amber-500 text-black font-bold py-3 rounded-xl hover:bg-amber-400 transition-transform active:scale-95">SOLVE</button>
+                            </div>
+                        )}
+
+                        {activeG === 'sudoku' && (
+                            <div className="text-center">
+                                <h4 className="text-slate-500 mb-6 uppercase font-bold text-sm tracking-widest">Mini Sudoku (4x4)</h4>
+                                <div className="grid grid-cols-4 gap-2 mb-6">
+                                    {[1, '', 3, 4, '', 3, 4, 1, 3, 4, 1, '', 4, 1, '', 3].map((val, i) => (
+                                        <div key={i} className="w-12 h-12 flex items-center justify-center bg-slate-900 border border-white/10 text-white font-bold rounded-lg">
+                                            {val || <input className="w-full h-full bg-transparent text-center outline-none text-amber-500" />}
+                                        </div>
+                                    ))}
+                                </div>
+                                <p className="text-xs text-slate-500">Fill the missing numbers (1-4)</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const ContactView = () => (
+            <div className="max-w-xl mx-auto p-6 py-12 text-center animate-fade-in">
+                <div className="glass p-12 rounded-[4rem] border border-amber-500/10 relative overflow-hidden shadow-2xl">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 blur-[80px]"></div>
+                    <div className="w-20 h-20 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-8 text-amber-500 shadow-xl border border-amber-500/20">
+                        <Icon name="mail" size={40} />
+                    </div>
+                    <h2 className="text-4xl font-serif font-bold mb-4 uppercase tracking-tighter">Strategic Inquiry</h2>
+                    <p className="text-slate-400 mb-10 leading-relaxed font-light italic">Direct communication link for global partnerships, intellectual collaboration, or sponsorships.</p>
+                    <div className="space-y-4">
+                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=kumarsatyam9378@gmail.com&su=Strategic+Inquiry+SatyamDocuVerse" target="_blank" className="block w-full bg-red-600 text-white font-bold py-5 rounded-2xl shadow-xl hover:bg-red-700 transition-all flex items-center justify-center gap-3 transform hover:-translate-y-1">
+                            <Icon name="mail" size={20} /> OPEN GMAIL WEB
+                        </a>
+                        <a href="mailto:kumarsatyam9378@gmail.com" className="block w-full glass text-slate-300 font-bold py-5 rounded-2xl hover:bg-white/5 transition-all border border-white/10 shadow-lg">
+                            SEND VIA LOCAL MAIL
+                        </a>
+                    </div>
+                    <p className="mt-8 text-[10px] tracking-[0.4em] font-bold text-slate-600 uppercase border-t border-white/5 pt-8">Secure Link: kumarsatyam9378@gmail.com</p>
+                </div>
             </div>
-            <h3 className="font-bold text-white text-2xl uppercase tracking-tighter">{bot.name}</h3>
-            <p className="text-xs text-slate-500 mt-2 italic opacity-60">{bot.prompt}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
+        );
 
-const ChatInterface = ({ ai, onBack }) => {
-  const [messages, setMessages] = useState([{ role: 'system', content: `Neural connection established. I am ${ai.name}. How can I assist you?` }]);
-  const [input, setInput] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-  const scrollRef = useRef(null);
-
-  useEffect(() => { if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight; }, [messages]);
-
-  const handleSend = () => {
-    if (!input.trim()) return;
-    const userMsg = { role: 'user', content: input };
-    setMessages(prev => [...prev, userMsg]);
-    setInput('');
-    setIsTyping(true);
-    setTimeout(() => {
-      setMessages(prev => [...prev, { role: 'system', content: `[${ai.name}]: Intelligence received. I am processing your query based on specialized neural data pools.` }]);
-      setIsTyping(false);
-    }, 1200);
-  };
-
-  return (
-    <div className="h-[calc(100vh-80px)] container mx-auto px-4 py-4 flex flex-col">
-      <div className="flex items-center gap-6 mb-6 pb-4 border-b border-slate-800">
-        <button onClick={onBack} className="p-3 bg-slate-900 border border-slate-800 rounded-full hover:bg-slate-800 transition-all"><ChevronRight className="rotate-180" /></button>
-        <div>
-           <h2 className="font-bold text-2xl text-white">{ai.name}</h2>
-           <p className="text-xs text-amber-500 font-bold tracking-widest uppercase opacity-70">Secured Neural Link</p>
-        </div>
-      </div>
-      <div className="flex-1 bg-slate-900/30 rounded-[3rem] border border-slate-800 p-8 overflow-y-auto space-y-6 shadow-inner no-scrollbar" ref={scrollRef}>
-        {messages.map((m, i) => (
-          <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[70%] p-6 rounded-3xl ${m.role === 'user' ? 'bg-amber-600 text-slate-950 font-bold shadow-xl rounded-tr-none' : 'bg-slate-800 text-slate-200 border border-slate-700 shadow-lg rounded-tl-none'}`}>
-              {m.content}
-            </div>
-          </div>
-        ))}
-        {isTyping && <div className="text-slate-500 text-xs ml-6 italic animate-pulse">Processing...</div>}
-      </div>
-      <div className="mt-6 flex gap-4">
-        <input type="text" value={input} onChange={(e) => setInput(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && handleSend()} placeholder="Ask neural system..." className="flex-1 bg-slate-900 border border-slate-700 rounded-2xl px-6 py-4 text-white focus:border-amber-500 outline-none shadow-2xl" />
-        <button onClick={handleSend} className="bg-amber-500 text-slate-950 p-5 rounded-2xl hover:bg-amber-400 transition-all transform hover:scale-105"><Send size={24} /></button>
-      </div>
-    </div>
-  );
-};
-
-const ContactPage = () => (
-  <div className="container mx-auto px-4 py-20 flex items-center justify-center">
-    <div className="w-full max-w-xl bg-slate-900/80 border border-slate-800 p-16 rounded-[4rem] shadow-2xl text-center backdrop-blur-xl relative overflow-hidden">
-      <div className="absolute -top-20 -right-20 w-40 h-40 bg-amber-500/10 rounded-full blur-3xl opacity-50"></div>
-      <Mail className="mx-auto text-amber-400 mb-8" size={80} />
-      <h2 className="text-5xl font-bold text-white mb-10 tracking-tighter uppercase text-[30px]">Strategic Inquiry</h2>
-      <div className="space-y-6">
-        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=kumarsatyam9378@gmail.com&su=Inquiry+SatyamDocuVerse" target="_blank" rel="noreferrer" className="group block w-full bg-red-600 hover:bg-red-700 text-white font-bold py-6 rounded-3xl shadow-xl transition-all transform hover:-translate-y-1 flex items-center justify-center gap-4 text-xl">
-          <Mail size={28} /> OPEN GMAIL WEB
-        </a>
-        <a href="mailto:kumarsatyam9378@gmail.com" className="block w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-6 rounded-3xl transition-all border border-slate-700 uppercase text-[12px] tracking-widest shadow-lg">
-          SEND LOCAL MAIL
-        </a>
-      </div>
-      <p className="mt-12 text-xs font-bold text-slate-600 tracking-[0.5em] uppercase">
-        DIRECT HQ LINK: kumarsatyam9378@gmail.com
-      </p>
-    </div>
-  </div>
-);
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
