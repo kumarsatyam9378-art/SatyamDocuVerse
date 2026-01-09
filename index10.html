@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SatyamDocuVerse Ultimate</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Fonts -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,400&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #020617; 
+            color: #e2e8f0; 
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        
+        .font-cinematic { font-family: 'Cinzel', serif; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #f59e0b; border-radius: 10px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+
+        /* Glassmorphism */
+        .glass { 
+            background: rgba(15, 23, 42, 0.7); 
+            backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08); 
+        }
+        
+        .glass-sidebar {
+            background: rgba(2, 6, 23, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .gold-glow { text-shadow: 0 0 20px rgba(245, 158, 11, 0.6); }
+
+        /* Animations */
+        .animate-fade-in { animation: fadeIn 0.6s ease-out; }
+        .animate-slide-up { animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+        
+        /* Utility */
+        input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    </style>
+</head>
+<body class="safe-bottom">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // ==========================================
+        // 1. DATA ARCHIVE (MERGED)
+        // ==========================================
+
+        const RAJIV_BIO = {
+            id: 'talwar',
+            name: "Rajiv Talwar",
+            title: "The 'Khatarnak' Journalist",
+            subtitle: "Founder, Ullu TV | Voice of Azamgarh",
+            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Image_created_with_a_mobile_phone.png/1200px-Image_created_with_a_mobile_phone.png", 
+            chapters: [
+                { title: "Chapter 1: The Origin", content: "Rajiv Talwar hails from Azamgarh, Uttar Pradesh. Before becoming a digital sensation, he was a simple man who witnessed the crumbling infrastructure and administrative apathy of his hometown. His journey began not in a studio, but on the broken roads of UP." },
+                { title: "Chapter 2: Ullu TV Born", content: "He named his channel 'Ullu TV' as a satirical slap to the system. He believed the media and politicians were making an 'Ullu' (Owl/Fool) of the public. He decided to turn the camera around and expose the reality without filters." },
+                { title: "Chapter 3: The Style", content: "Talwar's journalism is 'Guerilla' style. He doesn't request interviews; he ambushes officials. His loud voice, pointing finger, and direct questions ('Yeh road kab banega?') became his trademark. He represents the anger of the common man." },
+                { title: "Chapter 4: 'Tum Naukar Ho!'", content: "His most famous dialogue involves reminding district magistrates and police officers of their status. 'Tum janta ke naukar ho, hum maalik hain' (You are the servant of the public, we are the masters). This flipped the power dynamic instantly." },
+                { title: "Chapter 5: Viral Explosion", content: "Social media embraced him. Clips of him shouting at corrupt traffic police or lazy municipal workers went viral on WhatsApp and Facebook. He became a meme, but for many, he was a hero saying what they were too scared to say." },
+                { title: "Chapter 6: Political Entry", content: "Believing that shouting wasn't enough, he contested the Lok Sabha elections from Azamgarh as an Independent. His campaign was unique—he walked the streets with a megaphone, asking for votes to 'clean the system'." },
+                { title: "Chapter 7: The Arrests", content: "His aggressive style led to multiple detentions. The administration often labeled him a nuisance. However, every time he was detained, his popularity grew. He wore his legal troubles as badges of honor." },
+                { title: "Chapter 8: The Philosophy", content: "Talwar believes in 'Direct Accountability'. He argues that the British Raj mentality still exists in Indian bureaucracy, where officials think they are kings. His mission is to break this colonial mindset." },
+                { title: "Chapter 9: Critics & Fans", content: "Critics call him a drama king and an attention seeker. They say his language is uncivil. Fans argue that civility has never built roads in Azamgarh, but Talwar's shouting sometimes does." },
+                { title: "Chapter 10: The Legacy", content: "Rajiv Talwar proved that you don't need a corporate sponsor to be a journalist. You just need a phone, courage, and a voice. He remains the 'Khatarnak Patrakar' of the digital age." }
+            ]
+        };
+
+        const FREEDOM_FIGHTERS = [
+            {
+                id: "bhagat", 
+                name: "Bhagat Singh", 
+                tagline: "The Prince of Martyrs",
+                quote: "They may kill me, but they cannot kill my ideas.",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Bhagat_Singh_1929.jpg/800px-Bhagat_Singh_1929.jpg",
+                chapters: [
+                    { title: "Chapter 1: The Formative Years", content: "Born in 1907 in Lyallpur, Punjab, to a family of revolutionaries. The Jallianwala Bagh massacre (1919) at age 12 left a deep scar on his psyche. He visited the site hours after the carnage, collecting blood-soaked soil in a bottle, vowing to free India from British tyranny." },
+                    { title: "Chapter 2: The Intellectual Revolutionary", content: "Unlike many peers, Bhagat Singh was a voracious reader. At National College, Lahore, he devoured Marx, Lenin, and Bakunin. He moved beyond simple nationalism to socialism, realizing that merely replacing white masters with brown ones would not end the exploitation of the poor." },
+                    { title: "Chapter 3: HSRA and Revenge", content: "He revitalized the HRA into the Hindustan Socialist Republican Association (HSRA). In 1928, the British police lathi-charged Lala Lajpat Rai, leading to his death. Seeking revenge, Bhagat Singh and his comrades plotted to kill James Scott but mistakenly killed John Saunders. They escaped Lahore in a daring disguise." },
+                    { title: "Chapter 4: The Deaf Must Hear", content: "April 8, 1929. To protest the draconian Public Safety Bill, Bhagat Singh and Batukeshwar Dutt threw harmless smoke bombs into the Central Legislative Assembly. They threw leaflets and shouted 'Inquilab Zindabad!', allowing themselves to be arrested to use the court as a platform for their ideology." },
+                    { title: "Chapter 5: The Hunger Strike", content: "Inside jail, he protested the inhumane treatment of political prisoners compared to white criminals. He undertook a historic 116-day hunger strike. He demanded books, writing materials, and dignity. The British were terrified not of his violence, but of his growing popularity and intellect." },
+                    { title: "Chapter 6: Martyrdom", content: "March 23, 1931. Bhagat Singh, Sukhdev, and Rajguru were hanged a day before the scheduled date in secrecy. He reportedly walked to the gallows with a smile, kissing the noose. At 23, he became the eternal symbol of youth and revolution in India." }
+                ]
+            },
+            {
+                id: "bose", 
+                name: "Subhash Chandra Bose", 
+                tagline: "Netaji",
+                quote: "Give me blood, and I shall give you freedom!",
+                image: "https://upload.wikimedia.org/wikipedia/commons/4/44/Subhas_Chandra_Bose_NRB.jpg",
+                chapters: [
+                    { title: "Chapter 1: The Brilliant Rebel", content: "Born in Cuttack, 1897. A brilliant student, he cleared the prestigious ICS exam in England with rank 4 but resigned in 1921, refusing to serve the British Crown. He returned to India to join the freedom struggle under Deshbandhu Chittaranjan Das." },
+                    { title: "Chapter 2: Congress and Ideology", content: "Bose rose rapidly in the Congress but differed with Gandhi's non-violent approach. He wanted immediate Swaraj and was willing to use any means. He became Congress President in 1938 (Haripura) and 1939 (Tripuri), defeating Gandhi's candidate, but resigned due to internal friction." },
+                    { title: "Chapter 3: The Great Escape", content: "Placed under house arrest in 1940, Bose staged a cinematic escape in 1941. Disguised as a Pathan insurance agent, he traveled from Kolkata to Kabul, then to Moscow and finally Berlin, seeking international support against the British Empire." },
+                    { title: "Chapter 4: Azad Hind Fauj", content: "He traveled to Japan by submarine in 1943. There, he took charge of the Indian National Army (INA), formed by Rash Behari Bose. He famously declared 'Dilli Chalo!' and formed the Provisional Government of Free India in Singapore." },
+                    { title: "Chapter 5: Battle for India", content: "The INA, fighting alongside Japanese forces, raised the Indian flag in Moirang, Manipur, in 1944. Though the campaign faltered due to monsoons and lack of supplies, the INA's existence shattered the loyalty of the British Indian Army, accelerating British departure." },
+                    { title: "Chapter 6: The Enduring Mystery", content: "August 18, 1945. Official reports state Netaji died in a plane crash in Taiwan. Many theories persist about his survival. Regardless of his end, his contribution as the 'Patriot of Patriots' remains immortal." }
+                ]
+            },
+            {
+                id: "azad", 
+                name: "Chandrashekhar Azad", 
+                tagline: "The Unconquerable",
+                quote: "Dushman ki goliyon ka hum samna karenge, Azad hi rahe hain, Azad hi rahenge.",
+                image: "https://upload.wikimedia.org/wikipedia/commons/3/32/Chandra_Shekhar_Azad.jpg",
+                chapters: [
+                    { title: "Chapter 1: The Birth of 'Azad'", content: "Born Chandrashekhar Tiwari in 1906. At age 15, he joined the Non-Cooperation Movement. When arrested and asked his name by the magistrate, he defiantly replied 'Azad' (Free), his father's name as 'Swatantrata' (Freedom), and his address as 'Jail'. The name stuck forever." },
+                    { title: "Chapter 2: Kakori Conspiracy", content: "Disillusioned by the suspension of the Non-Cooperation Movement in 1922, he turned to armed revolution. He was a key planner in the Kakori Train Robbery (1925) to fund revolutionary activities. While others were caught, Azad famously evaded police." },
+                    { title: "Chapter 3: Commander in Chief", content: "After the Kakori arrests, the HRA was in shambles. Azad reorganized it into the HSRA with Bhagat Singh. He was the robust commander-in-chief, a master of disguise, and a crack shot marksman who trained the younger revolutionaries." },
+                    { title: "Chapter 4: Avenging Lala Ji", content: "Azad oversaw the plot to kill James Scott in Lahore. He provided cover fire during the escape of Bhagat Singh and Rajguru after the Saunders killing. The police of the entire British Raj were hunting him, but he remained a phantom." },
+                    { title: "Chapter 5: The Final Encounter", content: "February 27, 1931. Betrayed by an informant, Azad was surrounded by police at Alfred Park, Allahabad. He fought a single-handed gun battle, wounding several officers to allow his friend Sukhdev Raj to escape." },
+                    { title: "Chapter 6: The Pledge Kept", content: "With only one bullet left in his Colt pistol and no way out, he stayed true to his vow of never being captured alive. He shot himself in the temple. The British were so terrified that they shot his dead body multiple times before approaching. He died 'Azad'." }
+                ]
+            },
+            {
+                id: "rani", 
+                name: "Rani Lakshmibai", 
+                tagline: "Jhansi Ki Rani",
+                quote: "Main apni Jhansi nahi dungi! (I shall not surrender my Jhansi)",
+                image: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Rani_of_jhansi.jpg",
+                chapters: [
+                    { title: "Chapter 1: Manikarnika", content: "Born Manikarnika Tambe in 1828 in Varanasi. Raised among boys in the Peshwa's court, she learned martial arts, sword fighting, and horse riding—unusual for girls of her time. She married Gangadhar Rao, the Maharaja of Jhansi, becoming Lakshmibai." },
+                    { title: "Chapter 2: Doctrine of Lapse", content: "Tragedy struck when her husband died. They had adopted a son, Damodar Rao. However, Lord Dalhousie applied the 'Doctrine of Lapse', refusing to recognize the adopted heir and annexing Jhansi to the British Empire. The Rani refused to surrender." },
+                    { title: "Chapter 3: The 1857 Uprising", content: "When the Sepoy Mutiny broke out in 1857, Jhansi became a rebel stronghold. The Rani assumed administration and strengthened her defenses. In March 1858, British forces led by Sir Hugh Rose besieged the fort. The Rani led her troops from the front." },
+                    { title: "Chapter 4: The Great Escape", content: "With the fort walls breached, the Rani strapped her adopted son to her back. In a legendary feat of horsemanship, she jumped from the fort walls on her horse Badal and escaped into the night to join other rebel leaders like Tatya Tope." },
+                    { title: "Chapter 5: Battle of Gwalior", content: "She captured the Gwalior Fort from the Scindias who were British allies. However, the British counter-attacked. On June 18, 1858, dressed as a cavalry leader, she fought fiercely in Kotah-ki-Serai." },
+                    { title: "Chapter 6: An Icon of Valour", content: "Wounded and surrounded, she refused to let her body be captured. She died in combat. Sir Hugh Rose, her adversary, called her 'the most dangerous of all Indian leaders' and 'the only man among the mutineers'. She remains the eternal symbol of female power." }
+                ]
+            },
+             {
+                id: "patel", 
+                name: "Sardar Patel", 
+                tagline: "Iron Man of India",
+                quote: "Faith is of no avail in absence of strength.",
+                image: "https://upload.wikimedia.org/wikipedia/commons/d/d3/Sardar_Patel_%28cropped%29.jpg",
+                chapters: [
+                    { title: "Chapter 1: The Barrister", content: "Vallabhbhai Patel was a successful barrister in Gujarat, known for his sharp legal mind. Initially skeptical of Gandhi, a meeting in 1917 changed his life. He abandoned his western suits and lucrative practice to join the freedom struggle." },
+                    { title: "Chapter 2: The Sardar of Bardoli", content: "He led the Kheda Satyagraha (1918) and the Bardoli Satyagraha (1928). His organizational genius in Bardoli against tax hikes forced the British to bow down. It was here that the women of Bardoli gave him the title 'Sardar' (Leader)." },
+                    { title: "Chapter 3: The Organizer", content: "Patel was the muscle of the Congress party. While Gandhi was the moral force and Nehru the visionary, Patel was the organizer who controlled the party machine, raised funds, and selected candidates. He spent years in prison during the Quit India movement." },
+                    { title: "Chapter 4: Integration of India", content: "1947. India was free but fragmented into 565 princely states. As the first Home Minister, Patel undertook the impossible task of unification. Using diplomacy ('lunch diplomacy') and threats of force, he stitched India together." },
+                    { title: "Chapter 5: Operation Polo", content: "While most states acceded, Hyderabad and Junagadh resisted. Patel ordered 'Operation Polo' for Hyderabad, integrating it into India within days. He famously said, 'We cannot have a cancer in the belly of India.'" },
+                    { title: "Chapter 6: Architect of Modern India", content: "He created the All India Services (IAS, IPS), calling them the 'Steel Frame' of India. He reconstructed the Somnath Temple. Dying in 1950, his legacy is the unified map of India we see today." }
+                ]
+            }
+        ];
+
+        const EDU_CHANNELS = {
+            "Top Coaching": [
+                { name: "Physics Wallah (PW)", url: "https://www.youtube.com/@PhysicsWallah" },
+                { name: "ALLEN Career Institute", url: "https://www.youtube.com/@ALLENCareerInstitute" },
+                { name: "Unacademy JEE", url: "https://www.youtube.com/@unacademyjee" }
+            ],
+            "Subject Experts": [
+                { name: "Physics Galaxy", url: "https://www.youtube.com/@PhysicsGalaxy" },
+                { name: "Mohit Tyagi", url: "https://www.youtube.com/@MohitTyagi" },
+                { name: "Biology at Ease", url: "https://www.youtube.com/@BiologyAtEase" }
+            ],
+            "Global Science": [
+                { name: "Khan Academy", url: "https://www.youtube.com/@khanacademy" },
+                { name: "MIT OpenCourseWare", url: "https://www.youtube.com/@mitocw" },
+                { name: "Veritasium", url: "https://www.youtube.com/@veritasium" },
+                { name: "Kurzgesagt", url: "https://www.youtube.com/@kurzgesagt" }
+            ]
+        };
+
+        const AI_PERSONAS = [
+            { id: 'friend', name: 'Best Friend AI', desc: 'Casual, funny, Hinglish' },
+            { id: 'jee', name: 'JEE/NEET Mentor', desc: 'Strict, Concept focused' },
+            { id: 'girlfriend', name: 'Virtual GF', desc: 'Caring & Supportive' },
+            { id: 'logic', name: 'Logic Master', desc: 'Analytical & Scientific' }
+        ];
+
+        const AI_DIRECTORY = [
+            {
+                category: "General Chat & Search",
+                tools: [
+                    { name: "ChatGPT (OpenAI)", url: "https://chat.openai.com/" },
+                    { name: "Google Gemini", url: "https://gemini.google.com/" },
+                    { name: "Microsoft Copilot", url: "https://copilot.microsoft.com/" },
+                    { name: "Perplexity AI", url: "https://www.perplexity.ai/" },
+                    { name: "Claude (Anthropic)", url: "https://claude.ai/" }
+                ]
+            },
+            {
+                category: "Image & Design",
+                tools: [
+                    { name: "Midjourney", url: "https://www.midjourney.com/" },
+                    { name: "DALL·E 3", url: "https://openai.com/dall-e" },
+                    { name: "Leonardo AI", url: "https://leonardo.ai/" },
+                    { name: "Canva AI", url: "https://www.canva.com/ai/" },
+                    { name: "Adobe Firefly", url: "https://firefly.adobe.com/" }
+                ]
+            },
+            {
+                category: "Video & Voice",
+                tools: [
+                    { name: "InVideo AI", url: "https://invideo.io/ai/" },
+                    { name: "Runway ML", url: "https://runwayml.com/" },
+                    { name: "HeyGen", url: "https://www.heygen.com/" },
+                    { name: "ElevenLabs", url: "https://elevenlabs.io/" }
+                ]
+            },
+            {
+                category: "Coding & Dev",
+                tools: [
+                    { name: "GitHub Copilot", url: "https://github.com/features/copilot" },
+                    { name: "Replit AI", url: "https://replit.com/" },
+                    { name: "Cursor", url: "https://cursor.sh/" }
+                ]
+            }
+        ];
+
+        const KNOWLEDGE_HUBS = [
+            { 
+                title: "Wikipedia Hub", 
+                links: [
+                    { name: "History Portal", url: "https://en.wikipedia.org/wiki/Portal:History" },
+                    { name: "Science Portal", url: "https://en.wikipedia.org/wiki/Portal:Science" },
+                    { name: "AI Wiki", url: "https://en.wikipedia.org/wiki/Artificial_intelligence" }
+                ]
+            },
+            { 
+                title: "Free Books", 
+                links: [
+                    { name: "Project Gutenberg", url: "https://www.gutenberg.org/" },
+                    { name: "Internet Archive", url: "https://archive.org/" },
+                    { name: "Open Library", url: "https://openlibrary.org/" }
+                ]
+            },
+            { 
+                title: "Govt Portals", 
+                links: [
+                    { name: "NCERT Books", url: "https://ncert.nic.in/textbook.php" },
+                    { name: "DIKSHA Platform", url: "https://diksha.gov.in/" },
+                    { name: "SWAYAM", url: "https://swayam.gov.in/" }
+                ]
+            },
+            { 
+                title: "Space & Research", 
+                links: [
+                    { name: "NASA Science", url: "https://science.nasa.gov/" },
+                    { name: "ISRO Official", url: "https://www.isro.gov.in/" },
+                    { name: "arXiv Research", url: "https://arxiv.org/" }
+                ]
+            }
+        ];
+
+        const SPECIFIC_BOOKS = [
+            { title: "Relativity", author: "Albert Einstein", link: "https://www.gutenberg.org/ebooks/5001" },
+            { title: "The Prince", author: "Niccolò Machiavelli", link: "https://www.gutenberg.org/ebooks/1232" },
+            { title: "History of India", author: "V.A. Smith", link: "https://www.gutenberg.org/ebooks/16300" },
+            { title: "Origin of Species", author: "Charles Darwin", link: "https://www.gutenberg.org/ebooks/1228" },
+            { title: "The Art of War", author: "Sun Tzu", link: "https://www.gutenberg.org/ebooks/132" },
+            { title: "The Republic", author: "Plato", link: "https://www.gutenberg.org/ebooks/1497" },
+            { title: "Autobiography of a Yogi", author: "Paramhansa Yogananda", link: "https://www.gutenberg.org/ebooks/7452" },
+            { title: "The Wealth of Nations", author: "Adam Smith", link: "https://www.gutenberg.org/ebooks/3300" },
+            { title: "Critique of Pure Reason", author: "Immanuel Kant", link: "https://www.gutenberg.org/ebooks/4280" }
+        ];
+
+        const RSS_FEEDS = {
+            India: "https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms",
+            World: "https://feeds.bbci.co.uk/news/world/rss.xml",
+            Tech: "https://techcrunch.com/feed/",
+            Science: "https://www.sciencedaily.com/rss/all.xml"
+        };
+
+        const MOTIVATION_QUOTES = [
+            "Consistency is what transforms average into excellence.",
+            "You don't have to be great to start, but you have to start to be great.",
+            "Discipline is doing what needs to be done, even if you don't want to do it.",
+            "The future depends on what you do today."
+        ];
+
+        // ==========================================
+        // 2. COMPONENTS
+        // ==========================================
+
+        const Icon = ({ name, size = 24, className = "" }) => {
+            useEffect(() => { 
+                if (window.lucide) lucide.createIcons(); 
+            }, [name]);
+            return <i data-lucide={name} className={className} style={{ width: size, height: size }}></i>;
+        };
+
+        // --- MOBILE SLIDE-OUT SIDEBAR ---
+        const Sidebar = ({ isOpen, onClose, setTab, activeTab }) => {
+            const menuItems = [
+                { id: 'home', icon: 'home', label: 'Home Base' },
+                { id: 'todo', icon: 'check-square', label: 'Daily To-Do' },
+                { id: 'freedom', icon: 'flag', label: 'Freedom Fighters' },
+                { id: 'talwar', icon: 'mic', label: 'Rajiv Talwar' },
+                { id: 'separator-1', type: 'separator' },
+                { id: 'videos', icon: 'play-circle', label: 'Education Hub' },
+                { id: 'news', icon: 'globe', label: 'Global News' },
+                { id: 'ai', icon: 'brain', label: 'AI Neural Net' },
+                { id: 'directory', icon: 'database', label: 'AI Directory' },
+                { id: 'knowledge', icon: 'library', label: 'Knowledge Archive' },
+                { id: 'games', icon: 'gamepad-2', label: 'Brain Gym' },
+                { id: 'contact', icon: 'mail', label: 'Strategic Contact' }
+            ];
+
+            return (
+                <div className={`fixed inset-0 z-[100] transition-all duration-500 ${isOpen ? 'visible' : 'invisible'}`}>
+                    {/* Backdrop */}
+                    <div className={`absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity duration-500 ${isOpen ? 'opacity-100' : 'opacity-0'}`} onClick={onClose}></div>
+                    
+                    {/* Sidebar Panel */}
+                    <div className={`absolute left-0 top-0 bottom-0 w-[85%] max-w-[320px] glass-sidebar transform transition-transform duration-500 ${isOpen ? 'translate-x-0' : '-translate-x-full'} overflow-y-auto flex flex-col`}>
+                        <div className="p-8 border-b border-white/10 shrink-0">
+                            <div className="flex items-center gap-3 mb-2">
+                                <div className="w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center font-bold text-black text-lg shadow-lg shadow-amber-500/50">SD</div>
+                                <div className="font-cinematic font-bold text-xl text-white">SATYAM<span className="text-amber-500">VERSE</span></div>
+                            </div>
+                            <p className="text-[10px] text-slate-500 uppercase tracking-widest">Universal Mobile Edition</p>
+                        </div>
+                        
+                        <div className="p-4 space-y-1 flex-1 overflow-y-auto">
+                            {menuItems.map((item, idx) => (
+                                item.type === 'separator' ? 
+                                    <div key={idx} className="h-px bg-white/10 my-3 mx-2"></div> :
+                                    <button key={item.id} onClick={() => { setTab(item.id); onClose(); }} 
+                                        className={`w-full flex items-center gap-4 p-4 rounded-xl transition-all group ${activeTab === item.id ? 'bg-amber-500/10 text-amber-500 border-r-4 border-amber-500' : 'text-slate-300 hover:bg-white/5'}`}>
+                                        <Icon name={item.icon} className={`${activeTab === item.id ? 'text-amber-500' : 'text-slate-500'} group-hover:scale-110 transition-transform`} />
+                                        <span className="font-bold uppercase tracking-wider text-xs">{item.label}</span>
+                                    </button>
+                            ))}
+                        </div>
+                        
+                        <div className="p-6 bg-gradient-to-t from-black to-transparent shrink-0">
+                             <div className="glass p-3 rounded-xl flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center"><Icon name="user" size={14}/></div>
+                                <div>
+                                    <div className="text-xs font-bold text-white">User Mode</div>
+                                    <div className="text-[10px] text-green-400">Online</div>
+                                </div>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- FULL SCREEN READER (For Talwar & Heroes) ---
+        const BioReader = ({ data, onBack }) => {
+            const [page, setPage] = useState(0);
+
+            return (
+                <div className="fixed inset-0 z-[60] bg-[#020617] flex flex-col animate-fade-in">
+                    {/* Reader Header */}
+                    <div className="h-16 flex items-center justify-between px-4 border-b border-white/10 glass shrink-0">
+                        <button onClick={onBack} className="text-slate-400 hover:text-white flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white/5">
+                            <Icon name="arrow-left" size={20} /> <span className="text-xs uppercase font-bold tracking-widest">Back</span>
+                        </button>
+                        <div className="text-amber-500 font-cinematic font-bold tracking-widest text-sm truncate max-w-[150px]">{data.name}</div>
+                        <div className="text-xs text-slate-500 font-mono bg-white/5 px-2 py-1 rounded">PG {page + 1}/{data.chapters.length}</div>
+                    </div>
+
+                    {/* Reader Content */}
+                    <div className="flex-1 overflow-y-auto p-6 md:p-8 relative no-scrollbar">
+                        <div className="max-w-2xl mx-auto pb-20">
+                            {/* Watermark */}
+                            <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
+                                <h1 className="text-[30vw] font-cinematic font-bold text-white rotate-[-45deg] whitespace-nowrap">{data.name.split(' ')[0]}</h1>
+                            </div>
+
+                            <div className="relative z-10 animate-slide-up key={page}">
+                                {page === 0 && (
+                                    <div className="mb-8 rounded-2xl overflow-hidden border border-amber-500/20 shadow-2xl shadow-amber-500/10 h-64 w-full">
+                                        <img src={data.image} alt={data.name} className="w-full h-full object-cover" />
+                                    </div>
+                                )}
+                                
+                                <div className="text-center mb-8">
+                                    <h2 className="text-2xl font-serif font-bold text-white mb-2 leading-tight">{data.chapters[page].title}</h2>
+                                    <div className="h-1 w-16 bg-amber-500 mx-auto rounded-full"></div>
+                                </div>
+                                
+                                <div className="prose prose-invert prose-lg mx-auto">
+                                    <p className="text-slate-300 leading-relaxed text-lg font-light text-justify">
+                                        <span className="text-4xl float-left mr-2 mt-[-10px] font-cinematic text-amber-500">{data.chapters[page].content.charAt(0)}</span>
+                                        {data.chapters[page].content.slice(1)}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Reader Footer Controls */}
+                    <div className="h-20 glass border-t border-white/10 flex items-center justify-between px-6 pb-safe shrink-0 absolute bottom-0 w-full">
+                        <button disabled={page === 0} onClick={() => setPage(p => p - 1)} className="px-6 py-3 rounded-full border border-white/10 text-white disabled:opacity-30 disabled:border-transparent hover:bg-white/10 font-bold text-xs uppercase transition-all">Prev</button>
+                        
+                        <div className="flex gap-1">
+                            {data.chapters.map((_, i) => (
+                                <div key={i} className={`w-1.5 h-1.5 rounded-full ${i === page ? 'bg-amber-500' : 'bg-white/20'}`}></div>
+                            ))}
+                        </div>
+
+                        <button disabled={page === data.chapters.length - 1} onClick={() => setPage(p => p + 1)} className="px-6 py-3 rounded-full bg-amber-600 text-black font-bold disabled:opacity-30 hover:bg-amber-500 text-xs uppercase shadow-lg shadow-amber-500/20 transition-all">Next</button>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- 3. SECTIONS ---
+
+        // HOME VIEW
+        const HomeView = ({ setTab, toggleSidebar }) => (
+            <div className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden px-4">
+                 <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=2000')] bg-cover bg-center opacity-20"></div>
+                 <div className="absolute inset-0 bg-gradient-to-b from-[#020617] via-transparent to-[#020617]"></div>
+                 
+                 <div className="relative z-10 text-center animate-fade-in w-full max-w-md">
+                    <div className="w-24 h-24 bg-amber-500 rounded-full flex items-center justify-center mx-auto mb-8 shadow-[0_0_50px_rgba(245,158,11,0.4)] animate-pulse" onClick={toggleSidebar}>
+                        <span className="font-cinematic font-bold text-4xl text-black">SD</span>
+                    </div>
+                    <h1 className="text-5xl font-cinematic font-bold text-white mb-4 leading-tight">
+                        SATYAM <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-amber-700">VERSE</span>
+                    </h1>
+                    <p className="text-sm text-slate-400 font-light mb-8 uppercase tracking-widest border-t border-b border-white/10 py-4">
+                        Universal Knowledge Empire
+                    </p>
+                    
+                    <div className="space-y-3 max-h-[40vh] overflow-y-auto no-scrollbar pb-10">
+                         {/* Core Features */}
+                        <button onClick={() => setTab('todo')} className="w-full glass p-3 rounded-xl flex items-center justify-between group hover:bg-amber-500/10 transition-colors border-l-4 border-transparent hover:border-amber-500">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-blue-500/20 text-blue-400 rounded-lg"><Icon name="check-square" size={18} /></div>
+                                <div className="text-left">
+                                    <div className="font-bold text-white text-sm">Daily Tasks</div>
+                                    <div className="text-[10px] text-slate-400">Protocol</div>
+                                </div>
+                            </div>
+                            <Icon name="chevron-right" size={16} className="text-slate-600 group-hover:text-white"/>
+                        </button>
+
+                         <button onClick={() => setTab('videos')} className="w-full glass p-3 rounded-xl flex items-center justify-between group hover:bg-amber-500/10 transition-colors border-l-4 border-transparent hover:border-amber-500">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-purple-500/20 text-purple-400 rounded-lg"><Icon name="play-circle" size={18} /></div>
+                                <div className="text-left">
+                                    <div className="font-bold text-white text-sm">Education Hub</div>
+                                    <div className="text-[10px] text-slate-400">Lectures</div>
+                                </div>
+                            </div>
+                            <Icon name="chevron-right" size={16} className="text-slate-600 group-hover:text-white"/>
+                        </button>
+
+                        <button onClick={() => setTab('freedom')} className="w-full glass p-3 rounded-xl flex items-center justify-between group hover:bg-amber-500/10 transition-colors border-l-4 border-transparent hover:border-amber-500">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-orange-500/20 text-orange-400 rounded-lg"><Icon name="flag" size={18} /></div>
+                                <div className="text-left">
+                                    <div className="font-bold text-white text-sm">Freedom Fighters</div>
+                                    <div className="text-[10px] text-slate-400">Archive</div>
+                                </div>
+                            </div>
+                            <Icon name="chevron-right" size={16} className="text-slate-600 group-hover:text-white"/>
+                        </button>
+
+                         <button onClick={() => setTab('ai')} className="w-full glass p-3 rounded-xl flex items-center justify-between group hover:bg-amber-500/10 transition-colors border-l-4 border-transparent hover:border-amber-500">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-pink-500/20 text-pink-400 rounded-lg"><Icon name="brain" size={18} /></div>
+                                <div className="text-left">
+                                    <div className="font-bold text-white text-sm">AI Neural Net</div>
+                                    <div className="text-[10px] text-slate-400">Chat</div>
+                                </div>
+                            </div>
+                            <Icon name="chevron-right" size={16} className="text-slate-600 group-hover:text-white"/>
+                        </button>
+                    </div>
+                 </div>
+            </div>
+        );
+
+        // PRODUCTIVITY VIEW
+        const ProductivityView = () => {
+            const [tasks, setTasks] = useState(() => {
+                const saved = localStorage.getItem('sd_tasks');
+                return saved ? JSON.parse(saved) : [];
+            });
+            const [newTask, setNewTask] = useState('');
+            const [streak, setStreak] = useState(() => parseInt(localStorage.getItem('sd_streak')) || 0);
+
+            useEffect(() => localStorage.setItem('sd_tasks', JSON.stringify(tasks)), [tasks]);
+            useEffect(() => localStorage.setItem('sd_streak', streak.toString()), [streak]);
+
+            const addTask = () => {
+                if(!newTask.trim()) return;
+                setTasks([...tasks, { id: Date.now(), text: newTask, done: false }]);
+                setNewTask('');
+            };
+
+            const toggleTask = (id) => {
+                setTasks(tasks.map(t => t.id === id ? { ...t, done: !t.done } : t));
+            };
+
+            const deleteTask = (id) => {
+                setTasks(tasks.filter(t => t.id !== id));
+            };
+
+            return (
+                <div className="min-h-screen pt-24 px-4 pb-24 max-w-lg mx-auto animate-fade-in">
+                    <h2 className="text-3xl font-serif font-bold text-white mb-2 uppercase tracking-tighter">Command <span className="text-amber-500">Center</span></h2>
+                    
+                    {/* Streak Card */}
+                    <div className="glass p-6 rounded-2xl mb-6 relative overflow-hidden border-t border-green-500/30">
+                        <div className="absolute top-0 right-0 p-4 opacity-10"><Icon name="flame" size={60} /></div>
+                        <div className="text-xs text-slate-400 uppercase tracking-widest mb-1">Consistency Streak</div>
+                        <div className="text-4xl font-black text-white font-cinematic flex items-end gap-2">
+                            {streak} <span className="text-sm font-sans font-normal text-slate-400 mb-2">Days</span>
+                        </div>
+                        <div className="mt-4 flex gap-3">
+                            <button onClick={() => setStreak(s => s + 1)} className="flex-1 bg-green-600/90 text-white py-2 rounded-lg font-bold text-xs uppercase shadow-lg active:scale-95 transition-transform">Check In</button>
+                            <button onClick={() => setStreak(0)} className="px-4 py-2 bg-white/5 rounded-lg text-xs font-bold text-red-400 hover:bg-white/10">Reset</button>
+                        </div>
+                    </div>
+
+                    {/* Input */}
+                    <div className="flex gap-2 mb-6">
+                        <input value={newTask} onChange={e => setNewTask(e.target.value)} placeholder="New Mission..." className="flex-1 bg-slate-900/80 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500 text-sm" />
+                        <button onClick={addTask} className="bg-amber-500 text-black px-4 rounded-xl font-bold hover:bg-amber-400"><Icon name="plus" /></button>
+                    </div>
+
+                    {/* List */}
+                    <div className="space-y-3 pb-8">
+                        {tasks.length === 0 && <div className="text-slate-500 text-center text-sm italic py-10">No active missions.<br/>Add one to begin protocol.</div>}
+                        {tasks.map(t => (
+                            <div key={t.id} className={`flex items-center justify-between p-4 rounded-xl border border-white/5 transition-all ${t.done ? 'bg-green-900/20 border-green-500/30' : 'bg-slate-800/40'}`}>
+                                <div className="flex items-center gap-3 cursor-pointer flex-1" onClick={() => toggleTask(t.id)}>
+                                    <div className={`w-6 h-6 rounded-full border flex-shrink-0 flex items-center justify-center transition-colors ${t.done ? 'bg-green-500 border-green-500' : 'border-slate-600'}`}>
+                                        {t.done && <Icon name="check" size={14} className="text-black" />}
+                                    </div>
+                                    <span className={`${t.done ? 'line-through text-slate-500' : 'text-slate-200'} text-sm font-medium`}>{t.text}</span>
+                                </div>
+                                <button onClick={() => deleteTask(t.id)} className="text-slate-600 hover:text-red-500 px-2"><Icon name="trash-2" size={18} /></button>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Quote */}
+                    <div className="mt-8 text-center px-6">
+                         <Icon name="quote" size={20} className="text-amber-500 mx-auto mb-2 opacity-50"/>
+                         <p className="text-slate-400 text-sm italic font-serif leading-relaxed">"{MOTIVATION_QUOTES[Math.floor(Math.random() * MOTIVATION_QUOTES.length)]}"</p>
+                    </div>
+                </div>
+            );
+        };
+
+        // RAJIV TALWAR VIEW
+        const TalwarView = () => {
+            const [reading, setReading] = useState(false);
+            if (reading) return <BioReader data={RAJIV_BIO} onBack={() => setReading(false)} />;
+            
+            return (
+                <div className="min-h-screen pt-24 px-4 pb-24 relative overflow-hidden flex flex-col items-center">
+                    <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-red-900/20 to-transparent"></div>
+                    
+                    <div className="relative z-10 animate-fade-in text-center max-w-md w-full">
+                        <div className="inline-block px-3 py-1 border border-amber-500/50 text-amber-500 text-[10px] font-bold uppercase tracking-[0.3em] rounded-full mb-6 backdrop-blur-sm">Exclusive Profile</div>
+                        
+                        <h1 className="text-5xl font-black font-cinematic text-white mb-2 leading-none uppercase drop-shadow-lg">Rajiv <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-red-600">Talwar</span></h1>
+                        <p className="text-lg text-slate-300 font-serif italic mb-8">"Tum Naukar Ho, Hum Maalik Hain!"</p>
+                        
+                        <div className="relative mb-8 group cursor-pointer" onClick={() => setReading(true)}>
+                            <div className="absolute inset-0 bg-amber-500 rounded-2xl rotate-3 opacity-20 group-hover:rotate-6 transition-transform"></div>
+                            <div className="relative rounded-2xl overflow-hidden border-2 border-white/10 shadow-2xl">
+                                <img src={RAJIV_BIO.image} className="w-full h-64 object-cover" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-80"></div>
+                                <div className="absolute bottom-0 w-full p-4">
+                                     <button className="w-full bg-amber-500 text-black py-3 rounded-xl font-bold uppercase tracking-widest shadow-lg flex items-center justify-center gap-2 animate-bounce">
+                                        <Icon name="book-open" size={18} /> Read Bio
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4 text-left">
+                            <div className="glass p-4 rounded-xl">
+                                <div className="text-amber-500 font-bold text-2xl">10</div>
+                                <div className="text-[10px] text-slate-400 uppercase">Chapters</div>
+                            </div>
+                            <div className="glass p-4 rounded-xl">
+                                <div className="text-red-500 font-bold text-2xl">100%</div>
+                                <div className="text-[10px] text-slate-400 uppercase">Unfiltered</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // FREEDOM FIGHTERS VIEW
+        const FreedomView = () => {
+            const [selectedHero, setSelectedHero] = useState(null);
+            if (selectedHero) return <BioReader data={selectedHero} onBack={() => setSelectedHero(null)} />;
+            
+            return (
+                <div className="min-h-screen pt-24 px-4 pb-24">
+                    <div className="max-w-md mx-auto animate-fade-in">
+                        <div className="text-center mb-8">
+                            <h2 className="text-3xl font-cinematic font-bold text-white mb-2"><span className="text-amber-500">LEGENDS</span></h2>
+                            <p className="text-slate-400 text-xs uppercase tracking-widest">Select a hero to read biography</p>
+                        </div>
+                        
+                        <div className="space-y-6">
+                            {FREEDOM_FIGHTERS.map(hero => (
+                                <div key={hero.id} onClick={() => setSelectedHero(hero)} className="group cursor-pointer relative h-48 rounded-2xl overflow-hidden border border-white/5 shadow-lg">
+                                    <img src={hero.image} alt={hero.name} className="absolute inset-0 w-full h-full object-cover filter grayscale group-hover:grayscale-0 transition-all duration-700 scale-100 group-hover:scale-110" />
+                                    <div className="absolute inset-0 bg-gradient-to-r from-black via-black/60 to-transparent"></div>
+                                    
+                                    <div className="absolute inset-0 p-6 flex flex-col justify-center items-start">
+                                        <div className="w-8 h-1 bg-amber-500 mb-3 rounded-full group-hover:w-16 transition-all"></div>
+                                        <h3 className="text-2xl font-cinematic font-bold text-white leading-none mb-1">{hero.name}</h3>
+                                        <p className="text-amber-500 text-[10px] font-bold uppercase tracking-widest mb-3">{hero.tagline}</p>
+                                        <div className="flex items-center gap-2 text-[10px] text-slate-300 bg-white/10 px-3 py-1 rounded-full backdrop-blur-sm group-hover:bg-amber-500 group-hover:text-black transition-colors">
+                                            Read Story <Icon name="arrow-right" size={10} />
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- NEW FEATURES (MERGED FROM EMPIRE) ---
+
+        const VideoView = () => (
+            <div className="min-h-screen pt-24 px-4 pb-24 animate-fade-in">
+                <h2 className="text-3xl font-serif font-bold text-white mb-6 border-b border-amber-500/20 pb-4">Satellite <span className="text-red-500 uppercase">Education</span></h2>
+                
+                <div className="mb-8 bg-black rounded-3xl overflow-hidden shadow-2xl border border-white/5 relative group">
+                    <iframe width="100%" height="220" src="https://www.youtube.com/embed/2V7ukFoDJoA" frameBorder="0" allowFullScreen className="group-hover:opacity-80 transition-opacity"></iframe>
+                </div>
+
+                <div className="space-y-6">
+                    {Object.entries(EDU_CHANNELS).map(([cat, channels]) => (
+                        <div key={cat} className="space-y-3">
+                            <h3 className="text-amber-500 font-bold tracking-widest text-xs uppercase border-l-4 border-amber-500 pl-3">{cat}</h3>
+                            {channels.map(c => (
+                                <a key={c.name} href={c.url} target="_blank" className="flex items-center gap-4 p-4 glass rounded-2xl hover:bg-white/10 transition-all group border-l-0 hover:border-l-4 hover:border-l-red-500">
+                                    <div className="w-10 h-10 bg-red-600/10 rounded-full flex items-center justify-center text-red-500 group-hover:bg-red-600 group-hover:text-white transition-colors"><Icon name="play" size={16} /></div>
+                                    <span className="font-bold text-sm text-white">{c.name}</span>
+                                </a>
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const NewsView = () => {
+            const [news, setNews] = useState([]);
+            const [category, setCategory] = useState('India');
+            const [loading, setLoading] = useState(false);
+
+            useEffect(() => {
+                setLoading(true);
+                fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(RSS_FEEDS[category])}`)
+                .then(res => res.json())
+                .then(data => {
+                    if(data.status === 'ok') setNews(data.items.slice(0, 12));
+                    setLoading(false);
+                })
+                .catch(() => setLoading(false));
+            }, [category]);
+
+            return (
+                <div className="min-h-screen pt-24 px-4 pb-24 animate-fade-in">
+                    <div className="flex flex-col mb-6 border-b border-amber-500/20 pb-4">
+                        <h2 className="text-3xl font-serif font-bold text-white mb-4">Global <span className="text-blue-500">Intel</span></h2>
+                        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+                            {Object.keys(RSS_FEEDS).map(cat => (
+                                <button key={cat} onClick={() => setCategory(cat)} className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase whitespace-nowrap transition-all ${category === cat ? 'bg-blue-600 text-white' : 'glass text-slate-400 hover:text-white'}`}>{cat}</button>
+                            ))}
+                        </div>
+                    </div>
+                    {loading ? <div className="text-center py-20 text-slate-500 animate-pulse uppercase tracking-widest text-xs">Establishing Satellite Link...</div> : (
+                        <div className="space-y-4">
+                            {news.map((item, idx) => (
+                                <div key={idx} className="glass p-5 rounded-2xl hover:bg-white/5 transition-all group">
+                                    <div className="flex justify-between items-center mb-2">
+                                        <div className="text-[10px] text-amber-500 font-bold uppercase tracking-widest truncate max-w-[150px]">{item.author || 'Global Feed'}</div>
+                                        <div className="text-[10px] text-slate-500">{new Date(item.pubDate).toLocaleDateString()}</div>
+                                    </div>
+                                    <h3 className="text-sm font-bold text-white mb-3 leading-snug group-hover:text-amber-400 transition-colors">{item.title}</h3>
+                                    <a href={item.link} target="_blank" className="text-[10px] text-slate-400 hover:text-white flex items-center gap-2 uppercase tracking-wider font-bold">Read Report <Icon name="arrow-right" size={10} /></a>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const AIView = () => {
+             const [selected, setSelected] = useState(null);
+             const [msgs, setMsgs] = useState([{ role: 'ai', text: 'Namaste! Neural link established. How can I help?' }]);
+             const [input, setInput] = useState('');
+
+            const getResponse = (q) => {
+                const low = q.toLowerCase();
+                if (low.match(/hi|hello|hey/)) return "Hello! Ready for some knowledge exploration?";
+                if (low.match(/sad|lonely|upset/)) return "I'm monitoring your emotional data. Take a breath, I'm here for you.";
+                if (low.match(/physics|math|exam|iit|jee|pw|allen/)) return "For exams, focus on concept clarity. PW and Allen modules are excellent resources.";
+                if (low.match(/history|ancient/)) return "History is a mirror. Check our Evolution Hub for details.";
+                if (low.match(/love/)) return "That is a powerful biological program! How can I support your heart? ❤️";
+                return "Interesting query. Let's analyze this from a scientific perspective.";
+            };
+
+            const send = () => {
+                if (!input) return;
+                const newMsgs = [...msgs, { role: 'user', text: input }];
+                setMsgs(newMsgs);
+                setInput('');
+                setTimeout(() => {
+                    setMsgs([...newMsgs, { role: 'ai', text: `[${selected ? selected.name : 'AI'}]: ${getResponse(input)}` }]);
+                }, 800);
+            };
+
+            if (!selected) return (
+                <div className="min-h-screen pt-24 px-4 pb-24 animate-fade-in text-center">
+                    <h2 className="text-3xl font-serif font-bold text-white mb-8 uppercase tracking-tighter">Neural <span className="text-amber-500">Net</span></h2>
+                    <div className="grid grid-cols-2 gap-4">
+                        {AI_PERSONAS.map(p => (
+                            <div key={p.id} onClick={() => setSelected(p)} className="p-6 glass rounded-[1.5rem] hover:border-amber-500 cursor-pointer transition-all active:scale-95 group">
+                                <div className="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:bg-amber-500 group-hover:text-black transition-colors shadow-lg"><Icon name="brain" size={20} /></div>
+                                <h3 className="text-sm font-bold mb-1 uppercase tracking-tighter">{p.name}</h3>
+                                <p className="text-[10px] text-slate-500 italic leading-tight">{p.desc}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen pt-20 px-4 pb-4 flex flex-col animate-fade-in">
+                    <div className="flex items-center justify-between mb-4">
+                        <button onClick={() => setSelected(null)} className="p-2 glass rounded-full hover:bg-white/10 transition-colors"><Icon name="chevron-left" /></button>
+                        <h3 className="font-bold text-sm uppercase tracking-widest text-amber-500">{selected.name}</h3>
+                        <div className="w-8"></div>
+                    </div>
+                    <div className="flex-1 glass rounded-3xl p-4 overflow-y-auto space-y-4 no-scrollbar mb-4">
+                        {msgs.map((m, i) => (
+                            <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                <div className={`max-w-[85%] p-3 rounded-2xl text-sm ${m.role === 'user' ? 'bg-amber-600 text-black font-bold shadow-lg' : 'bg-slate-800 text-white border border-white/5 shadow-md'}`}>{m.text}</div>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="flex gap-2">
+                        <input value={input} onChange={e => setInput(e.target.value)} onKeyPress={e => e.key === 'Enter' && send()} placeholder="Transmit message..." className="flex-1 bg-slate-900 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-amber-500 transition-all text-white text-sm" />
+                        <button onClick={send} className="bg-amber-500 text-black p-3 rounded-xl hover:bg-amber-400 transition-colors"><Icon name="send" size={20} /></button>
+                    </div>
+                </div>
+            );
+        };
+
+        const AIDirectoryView = () => (
+            <div className="min-h-screen pt-24 px-4 pb-24 animate-fade-in">
+                <h2 className="text-3xl font-serif font-bold text-white mb-8 text-center uppercase tracking-tighter">AI <span className="text-amber-400">Directory</span></h2>
+                <div className="space-y-6">
+                    {AI_DIRECTORY.map((section, idx) => (
+                        <div key={idx} className="glass rounded-2xl overflow-hidden shadow-2xl border border-white/5">
+                            <div className="bg-amber-500/90 p-3 font-bold text-black text-center uppercase tracking-widest text-xs">{section.category}</div>
+                            <div className="p-4 space-y-2">
+                                {section.tools.map((tool, tIdx) => (
+                                    <a key={tIdx} href={tool.url} target="_blank" className="flex justify-between items-center text-sm p-3 bg-white/5 rounded-xl hover:bg-white/10 cursor-pointer transition-all border border-white/5 group">
+                                        <span className="group-hover:text-amber-400 transition-colors text-xs font-bold">{tool.name}</span>
+                                        <Icon name="external-link" size={12} className="text-slate-600 group-hover:text-amber-500" />
+                                    </a>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const KnowledgeView = () => (
+             <div className="min-h-screen pt-24 px-4 pb-24 animate-fade-in">
+                <h2 className="text-3xl font-serif font-bold text-white mb-8 text-center uppercase tracking-tighter">Mega <span className="text-amber-400">Hub</span></h2>
+                
+                <div className="grid grid-cols-2 gap-4 mb-8">
+                    {KNOWLEDGE_HUBS.map(h => (
+                        <div key={h.title} className="glass rounded-2xl overflow-hidden shadow-lg border border-white/5">
+                            <div className="bg-amber-500/80 p-2 font-bold text-black text-center uppercase tracking-widest text-[10px]">{h.title}</div>
+                             <div className="p-3 space-y-2">
+                                {h.links.slice(0,3).map(l => (
+                                    <a key={l.name} href={l.url} target="_blank" className="block text-[10px] text-slate-300 border-b border-white/5 pb-1 last:border-0 hover:text-white truncate">{l.name}</a>
+                                ))}
+                             </div>
+                        </div>
+                    ))}
+                </div>
+
+                <h3 className="text-xl font-bold mb-4 text-amber-500 uppercase tracking-widest text-center">Premium eBooks</h3>
+                <div className="space-y-3">
+                    {SPECIFIC_BOOKS.map(b => (
+                        <a key={b.title} href={b.link} target="_blank" className="p-4 bg-slate-900 rounded-xl flex items-center justify-between hover:bg-slate-800 border border-white/5 transition-all group">
+                            <div>
+                                <p className="font-bold text-sm group-hover:text-amber-500 transition-colors leading-tight mb-1">{b.title}</p>
+                                <p className="text-[10px] text-slate-500 uppercase tracking-widest">{b.author}</p>
+                            </div>
+                            <Icon name="book-open" size={16} className="text-slate-600 group-hover:text-white" />
+                        </a>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const GameView = () => {
+            const [gScore, setGScore] = useState(0);
+            const [activeG, setActiveG] = useState('math');
+            const [input, setInput] = useState('');
+            const [msg, setMsg] = useState('');
+            
+            // Game States
+            const [mathQ, setMathQ] = useState({ q: "12 x 12", a: 144 });
+            const [scramble, setScramble] = useState({ word: "ELPPA", ans: "APPLE" });
+            const [guessNum, setGuessNum] = useState(Math.floor(Math.random() * 20) + 1);
+            const [riddle, setRiddle] = useState({ q: "I have keys but open no locks. What am I?", a: "PIANO" });
+
+            const checkMath = () => {
+                if(parseInt(input) === mathQ.a) {
+                    setGScore(s => s + 10); setMsg("Correct! +10");
+                    setMathQ({ q: `${Math.floor(Math.random()*20)} + ${Math.floor(Math.random()*20)}`, a: 0 }); 
+                    setInput('');
+                } else setMsg("Wrong");
+            };
+
+            const checkScramble = () => {
+                if(input.toUpperCase() === scramble.ans) {
+                    setGScore(s => s + 15); setMsg("Nice! +15"); setInput('');
+                } else setMsg("Try again");
+            };
+
+            const checkGuess = () => {
+                const val = parseInt(input);
+                if(val === guessNum) { setGScore(s => s + 20); setMsg("Correct! +20"); setGuessNum(Math.floor(Math.random()*20)+1); setInput(''); }
+                else setMsg(val < guessNum ? "Higher..." : "Lower...");
+            };
+
+            const checkRiddle = () => {
+                if(input.toUpperCase() === riddle.a) { setGScore(s => s + 30); setMsg("Genius! +30"); setInput(''); }
+                else setMsg("Think...");
+            };
+
+            return (
+                <div className="min-h-screen pt-24 px-4 pb-24 text-center animate-fade-in">
+                    <h2 className="text-3xl font-serif font-bold text-white mb-2 uppercase tracking-tighter">Brain <span className="text-amber-500">Gym</span></h2>
+                    <p className="text-slate-500 mb-6 tracking-[0.4em] uppercase text-xs font-bold opacity-70">IQ Points: {gScore}</p>
+                    
+                    <div className="flex overflow-x-auto gap-3 mb-8 no-scrollbar pb-2 justify-center">
+                        {['math', 'scramble', 'guess', 'riddle'].map(m => (
+                            <button key={m} onClick={() => { setActiveG(m); setMsg(''); setInput(''); }} className={`px-4 py-1.5 rounded-full font-bold uppercase text-[10px] tracking-widest transition-all whitespace-nowrap ${activeG === m ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20' : 'glass text-slate-400 hover:text-white'}`}>{m}</button>
+                        ))}
+                    </div>
+
+                    <div className="glass p-8 rounded-[2rem] shadow-2xl min-h-[300px] flex flex-col items-center justify-center border border-white/5 relative">
+                        {msg && <div className="absolute top-4 bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest animate-bounce">{msg}</div>}
+                        
+                        {activeG === 'math' && (
+                            <div className="w-full">
+                                <h4 className="text-slate-500 mb-4 uppercase font-bold text-[10px] tracking-widest">Arithmetic</h4>
+                                <div className="text-5xl font-mono mb-6 text-white gold-glow">{mathQ.q}</div>
+                                <input type="number" value={input} onChange={e => setInput(e.target.value)} className="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-center text-xl text-white mb-4 outline-none focus:border-amber-500" placeholder="?" />
+                                <button onClick={checkMath} className="w-full bg-amber-500 text-black font-bold py-3 rounded-xl hover:bg-amber-400 text-sm">SUBMIT</button>
+                            </div>
+                        )}
+
+                         {activeG === 'scramble' && (
+                            <div className="w-full">
+                                <h4 className="text-slate-500 mb-4 uppercase font-bold text-[10px] tracking-widest">Unscramble</h4>
+                                <div className="text-4xl font-mono mb-6 text-amber-500 tracking-[0.2em]">{scramble.word}</div>
+                                <input value={input} onChange={e => setInput(e.target.value)} className="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-center text-xl text-white mb-4 outline-none focus:border-amber-500 uppercase" placeholder="WORD" />
+                                <button onClick={checkScramble} className="w-full bg-amber-500 text-black font-bold py-3 rounded-xl hover:bg-amber-400 text-sm">DECRYPT</button>
+                            </div>
+                        )}
+
+                        {activeG === 'guess' && (
+                            <div className="w-full">
+                                <h4 className="text-slate-500 mb-4 uppercase font-bold text-[10px] tracking-widest">Guess (1-20)</h4>
+                                <input type="number" value={input} onChange={e => setInput(e.target.value)} className="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-4 text-center text-4xl text-white mb-4 outline-none focus:border-amber-500" placeholder="#" />
+                                <button onClick={checkGuess} className="w-full bg-slate-800 text-white font-bold py-3 rounded-xl hover:bg-slate-700 border border-white/5 text-sm mt-2">GUESS</button>
+                            </div>
+                        )}
+
+                        {activeG === 'riddle' && (
+                            <div className="w-full">
+                                <h4 className="text-slate-500 mb-4 uppercase font-bold text-[10px] tracking-widest">Logic</h4>
+                                <p className="text-lg text-white mb-6 italic">"{riddle.q}"</p>
+                                <input value={input} onChange={e => setInput(e.target.value)} className="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-center text-lg text-white mb-4 outline-none focus:border-amber-500 uppercase" placeholder="Answer" />
+                                <button onClick={checkRiddle} className="w-full bg-amber-500 text-black font-bold py-3 rounded-xl hover:bg-amber-400 text-sm">SOLVE</button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const ContactView = () => (
+             <div className="min-h-screen pt-24 px-4 pb-24 text-center animate-fade-in flex flex-col justify-center">
+                <div className="glass p-8 rounded-[3rem] border border-amber-500/10 relative overflow-hidden shadow-2xl">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 blur-[80px]"></div>
+                    <div className="w-16 h-16 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-6 text-amber-500 shadow-xl border border-amber-500/20">
+                        <Icon name="mail" size={32} />
+                    </div>
+                    <h2 className="text-2xl font-serif font-bold mb-3 uppercase tracking-tighter">Strategic Inquiry</h2>
+                    <p className="text-slate-400 mb-8 leading-relaxed font-light italic text-sm">Direct communication link for global partnerships.</p>
+                    <div className="space-y-3">
+                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=kumarsatyam9378@gmail.com&su=Strategic+Inquiry+SatyamDocuVerse" target="_blank" className="block w-full bg-red-600 text-white font-bold py-4 rounded-xl shadow-xl hover:bg-red-700 transition-all flex items-center justify-center gap-3 active:scale-95">
+                            <Icon name="mail" size={18} /> OPEN GMAIL
+                        </a>
+                        <a href="mailto:kumarsatyam9378@gmail.com" className="block w-full glass text-slate-300 font-bold py-4 rounded-xl hover:bg-white/5 transition-all border border-white/10 shadow-lg text-sm">
+                            LOCAL MAIL APP
+                        </a>
+                    </div>
+                </div>
+            </div>
+        );
+
+        // --- MAIN APP ---
+        const App = () => {
+            const [tab, setTab] = useState('home');
+            const [sidebarOpen, setSidebarOpen] = useState(false);
+
+            return (
+                <div className="bg-[#020617] text-slate-200 min-h-screen font-sans selection:bg-amber-500 selection:text-black">
+                    
+                    {/* Top Navigation Bar */}
+                    <div className="fixed top-0 left-0 w-full z-40 h-16 glass border-b border-white/5 flex items-center justify-between px-4 animate-fade-in">
+                        <div className="flex items-center gap-4">
+                            <button onClick={() => setSidebarOpen(true)} className="p-2 -ml-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors">
+                                <Icon name="menu" size={24} />
+                            </button>
+                            <span className="font-cinematic font-bold text-lg text-white tracking-wider">SATYAM<span className="text-amber-500">VERSE</span></span>
+                        </div>
+                        
+                        {/* Current Tab Indicator */}
+                        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 bg-white/5 px-2 py-1 rounded border border-white/5 truncate max-w-[100px]">
+                            {tab}
+                        </div>
+                    </div>
+
+                    <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} setTab={setTab} activeTab={tab} />
+                    
+                    <main>
+                        {tab === 'home' && <HomeView setTab={setTab} toggleSidebar={() => setSidebarOpen(true)} />}
+                        {tab === 'todo' && <ProductivityView />}
+                        {tab === 'freedom' && <FreedomView />}
+                        {tab === 'talwar' && <TalwarView />}
+                        {tab === 'videos' && <VideoView />}
+                        {tab === 'news' && <NewsView />}
+                        {tab === 'ai' && <AIView />}
+                        {tab === 'directory' && <AIDirectoryView />}
+                        {tab === 'knowledge' && <KnowledgeView />}
+                        {tab === 'games' && <GameView />}
+                        {tab === 'contact' && <ContactView />}
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
